@@ -69,12 +69,14 @@ textarea.t{min-height:92px;resize:vertical}
     <div class="or">コードで参加</div>
     <div class="row"><input id="codeIn" class="t" maxlength="6" placeholder="K7QF2M" autocomplete="off"><button class="b" id="bJoin">参加</button></div>
     <p id="netState">通信を準備しています…</p>
-    <p class="note">通話はDiscordやLINEなど、いつもの通話アプリを使ってください。<span style="float:right;opacity:.6">v5</span></p>
+    <p class="note">通話はDiscordやLINEなど、いつもの通話アプリを使ってください。<span style="float:right;opacity:.6">v6</span></p>
   </div>
 </div>
 
 <style>
-#hud{position:fixed;inset:0;pointer-events:none}
+#hud{position:absolute;inset:0;pointer-events:none}
+#hud .bar,#hud .pop{z-index:12}#hud .bottom,#clock,#banner{z-index:3}
+#lobby,#gm,#result{z-index:6}
 #hud>*{pointer-events:auto}
 .bar{position:absolute;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));background:linear-gradient(#0b1214e6,#0b121400)}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 10px;border-radius:12px;background:#0b1214b3;box-shadow:0 0 0 1px #fff2 inset;font-size:13px}
@@ -87,8 +89,9 @@ textarea.t{min-height:92px;resize:vertical}
 .pl .g{color:var(--gold);font-weight:900}
 .pl .tag{font-size:11px;padding:1px 6px;border-radius:6px;background:#fff2}
 .pl.off{opacity:.45}
-.tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-.tools button,.tools .btn{min-height:38px;padding:0 12px;border-radius:10px;font-size:13.5px}
+.tools{display:none;position:absolute;top:calc(100% - 4px);right:max(12px,env(safe-area-inset-right));flex-direction:column;align-items:stretch;gap:6px;padding:10px;border-radius:16px;background:#0b1214f2;box-shadow:0 10px 30px #0008,0 0 0 1px #fff3 inset;width:min(240px,calc(100vw - 24px));z-index:5}
+.tools button,.tools .btn{min-height:44px;padding:0 12px;border-radius:10px;font-size:14.5px;justify-content:center}
+.tools.open{display:flex}
 .tools button{border:0;background:#fbf5e8e8;color:var(--ink);font-weight:700;cursor:pointer}
 .tools button.gold{background:var(--gold)}
 .tools button[aria-pressed=true]{background:var(--ink);color:var(--cream);box-shadow:0 0 0 1.5px var(--cream) inset}
@@ -108,19 +111,17 @@ textarea.t{min-height:92px;resize:vertical}
 #stamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px;border-radius:16px;background:#0b1214e6;box-shadow:0 0 0 1px #fff3 inset;width:min(360px,calc(100vw - 24px))}
 #stamps button{min-height:44px;padding:0 8px;border:0;border-radius:12px;background:#fbf5e8;color:var(--ink);font-weight:700;cursor:pointer}
 .bl,.br{flex:1;display:flex}.br{justify-content:flex-end}
-.menuB{display:none}
+.menuB{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:0;border-radius:10px;background:#fbf5e8;color:var(--ink);font-weight:700;margin-left:auto;cursor:pointer}
+.menuB[aria-expanded=true]{background:var(--gold)}
+.menuB{order:4}
 #banner{cursor:pointer}
 .fold-b{min-height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--cream2);color:var(--ink);font-weight:700;cursor:pointer;display:none}
 .folded>*:not(.fh){display:none!important}
 @media(max-width:720px){
  .bar{gap:6px}.chip{min-height:34px;padding:2px 8px}.chip b{font-size:14px}
- .menuB{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:0;border-radius:10px;background:#fbf5e8;color:var(--ink);font-weight:700;margin-left:auto;cursor:pointer}
- .menuB[aria-expanded=true]{background:var(--gold)}
+ .menuB{order:0}
  .plist{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.plist::-webkit-scrollbar{display:none}
  .pl{flex:none;min-height:32px;font-size:12px}
- .tools{display:none;position:absolute;top:calc(100% - 4px);right:max(12px,env(safe-area-inset-right));flex-direction:column;align-items:stretch;gap:6px;padding:10px;border-radius:16px;background:#0b1214f2;box-shadow:0 10px 30px #0008,0 0 0 1px #fff3 inset;width:min(240px,calc(100vw - 24px));z-index:5}
- .tools.open{display:flex}
- .tools button,.tools .btn{min-height:46px;font-size:15px;justify-content:center}
  #banner{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:none;font-size:12.5px}
  #clock{top:96px;font-size:22px;padding:6px 12px}
  .fold-b{display:inline-flex;align-items:center}
@@ -147,6 +148,7 @@ textarea.t{min-height:92px;resize:vertical}
       <button id="bView" aria-pressed="false">俯瞰</button>
       <button id="bNum" aria-pressed="false">漢数字</button>
       <button id="bInv" aria-pressed="false">視点の上下を反転</button>
+      <button id="bInvX" aria-pressed="false">視点の左右を反転</button>
       <button id="bBgm" aria-pressed="false">BGM</button>
       <button id="bSfx" aria-pressed="false">効果音</button>
       <a id="bCall" class="btn gold" target="_blank" rel="noopener" hidden>通話に参加</a>
@@ -374,7 +376,7 @@ const WOLF='うどん/そば,犬/猫,海/プール,コーヒー/紅茶,夏休み
 
 const store={get(k,d){try{const v=localStorage.getItem('odai-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('odai-'+k,JSON.stringify(v))}catch(e){}}};
 let PID;try{PID=sessionStorage.getItem('odai-pid');if(!PID){PID='p'+Math.random().toString(36).slice(2,11);sessionStorage.setItem('odai-pid',PID)}}catch(e){PID='p'+Math.random().toString(36).slice(2,11)}
-const pref={name:store.get('name',''),color:store.get('color',R(6)),kanji:store.get('kanji',false),inv:store.get('inv',false),over:false};
+const pref={name:store.get('name',''),color:store.get('color',R(6)),kanji:store.get('kanji',false),inv:store.get('inv',false),invx:store.get('invx',false),over:false};
 
 function toast(m){const d=document.createElement('div');d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),3200)}
 function ask(msg,ok='OK'){return new Promise(res=>{$('#dlgMsg').textContent=msg;$('#dlgOk').textContent=ok;$('#dlg').hidden=false;const done=v=>{$('#dlg').hidden=true;$('#dlgOk').onclick=$('#dlgNo').onclick=null;res(v)};$('#dlgOk').onclick=()=>done(true);$('#dlgNo').onclick=()=>done(false);$('#dlgOk').focus()})}
@@ -860,7 +862,7 @@ function bindPointer(cv){const ray=new T.Raycaster(),ndc=new T.Vector2(),hi=new 
   cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===2&&pinch){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(d>10){G.fov=Math.max(28,Math.min(64,G.fov*pinch/d));pinch=d}return}
     if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8){down.moved=true;clearTimeout(lp)}
-    setN(e);if(drag){ray.ray.intersectPlane(hi,v)&&dragPos.copy(v)}else if(look){G.yaw=Math.max(-1.05,Math.min(1.05,G.yaw-(e.clientX-look.x)*.004));G.pitch=Math.max(-.35,Math.min(.3,G.pitch+(e.clientY-look.y)*.003*(pref.inv?-1:1)));look={x:e.clientX,y:e.clientY}}
+    setN(e);if(drag){ray.ray.intersectPlane(hi,v)&&dragPos.copy(v)}else if(look){G.yaw=Math.max(-1.05,Math.min(1.05,G.yaw-(e.clientX-look.x)*.004*(pref.invx?-1:1)));G.pitch=Math.max(-.35,Math.min(.3,G.pitch+(e.clientY-look.y)*.003*(pref.inv?-1:1)));look={x:e.clientX,y:e.clientY}}
     const now=performance.now();if(S&&now-curT>(drag?120:300)&&ray.ray.intersectPlane(tbl,v)){const c=Math.hypot(v.x,v.z)<4.2?toCanon(v.x,v.z):null,o=NET.myPres.cur;if(!c!==!o||(c&&o&&Math.hypot(c[0]-o[0],c[1]-o[1])>.06)){curT=now;setPres({cur:c})}}});
   const up=e=>{pts.delete(e.pointerId);clearTimeout(lp);if(pts.size<2)pinch=0;
     if(drag){const i=drag.i,to=dropAt(dragPos);drag=null;setPres({hold:null});if(to&&S){const b=trayPos(to),dx=dragPos.x-b.x,dz=dragPos.z-b.z;if(S.g[i]===to)gemSlot[i]=clampSlot(to,dx,dz,i);else{G.dropHint={i,c:to,dx,dz};if(!isHost())S.g=S.g.slice(0,i)+to+S.g.slice(i+1);act({t:'gem',i,to})}}}
@@ -893,6 +895,7 @@ $('#tmAdd').onclick=()=>act({t:'tm',op:'add'});$('#tmReset').onclick=()=>act({t:
 $('#bView').onclick=()=>{pref.over=!pref.over;$('#bView').setAttribute('aria-pressed',pref.over)};
 $('#bNum').setAttribute('aria-pressed',pref.kanji);$('#bNum').onclick=()=>{pref.kanji=!pref.kanji;store.set('kanji',pref.kanji);$('#bNum').setAttribute('aria-pressed',pref.kanji);renderAll()};
 $('#bLeave').onclick=async()=>{if(isHost()){if(await ask('部屋を解散しますか？全員がトップに戻ります。','解散する')){act({t:'bye'});setTimeout(()=>leaveRoom(),300)}}else if(await ask('部屋から出ますか？100秒以内に戻れば同じ席に座れます。','退出する'))leaveRoom()};
+$('#bInvX').setAttribute('aria-pressed',pref.invx);$('#bInvX').onclick=()=>{pref.invx=!pref.invx;store.set('invx',pref.invx);$('#bInvX').setAttribute('aria-pressed',pref.invx);toast(pref.invx?'左右の向きを反転しました':'左右の向きを元に戻しました')};
 $('#bInv').setAttribute('aria-pressed',pref.inv);$('#bInv').onclick=()=>{pref.inv=!pref.inv;store.set('inv',pref.inv);$('#bInv').setAttribute('aria-pressed',pref.inv);toast(pref.inv?'上下の向きを反転しました':'上下の向きを元に戻しました')};
 $('#bBgm').setAttribute('aria-pressed',AU.bgm);$('#bBgm').onclick=()=>{setBgm(!AU.bgm);$('#bBgm').setAttribute('aria-pressed',AU.bgm)};
 $('#bSfx').setAttribute('aria-pressed',AU.sfx);$('#bSfx').onclick=()=>{AU.sfx=!AU.sfx;store.set('sfx',AU.sfx);$('#bSfx').setAttribute('aria-pressed',AU.sfx);sfx('pop')};
@@ -903,6 +906,7 @@ $('#logB').onclick=()=>tog($('#logB'),$('#log'));
 $('#stampB').onclick=()=>tog($('#stampB'),$('#stamps'));
 $$('#stamps button').forEach(b=>b.onclick=()=>{emit('react',{s:+b.dataset.i});tog($('#stampB'),$('#stamps'),false)});
 $('#menuB').onclick=()=>{const o=!$('#tools').classList.contains('open');$('#tools').classList.toggle('open',o);$('#menuB').setAttribute('aria-expanded',o)};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tools,#menuB')&&$('#tools').classList.contains('open')){$('#tools').classList.remove('open');$('#menuB').setAttribute('aria-expanded',false)}},true);
 $('#tools').addEventListener('click',e=>{if(e.target.closest('button,a')){$('#tools').classList.remove('open');$('#menuB').setAttribute('aria-expanded',false)}});
 $$('.fold-b').forEach(b=>b.onclick=()=>{const f=$('#'+b.dataset.fold).classList.toggle('folded');b.textContent=f?'ひらく':'たたむ'});
 $('#banner').onclick=()=>{bannerHide=$('#banner').textContent;$('#banner').hidden=true};
