@@ -71,7 +71,7 @@ textarea.t{min-height:92px;resize:vertical}
     <div class="or">コードで参加</div>
     <div class="row"><input id="codeIn" class="t" maxlength="6" placeholder="K7QF2M" autocomplete="off"><button class="b" id="bJoin">参加</button></div>
     <p id="netState">通信を準備しています…</p>
-    <p class="note">通話はDiscordやLINEなど、いつもの通話アプリを使ってください。<span style="float:right;opacity:.6">v8</span></p>
+    <p class="note">通話はDiscordやLINEなど、いつもの通話アプリを使ってください。<span style="float:right;opacity:.6">v9</span></p>
   </div>
 </div>
 
@@ -232,10 +232,10 @@ textarea.t{min-height:92px;resize:vertical}
   </div>
 
   <div class="sec" data-show="rand"><h3>完全ランダム</h3>
-    <div class="fg"><label for="s_bd">バカデカ度</label><select id="s_bd" class="t"><option value="0">低（バカデカ 約5%）</option><option value="1">中（約15%）</option><option value="2">高（約35%）</option></select></div>
+    <div class="fg"><label for="s_bd">バカデカ度</label><select id="s_bd" class="t"><option value="0">低（バカデカ 約3%）</option><option value="1">中（約10%）</option><option value="2">高（約25%）</option></select></div>
     <label class="ck"><input type="checkbox" id="s_neg">マイナスを含める</label>
     <label class="ck"><input type="checkbox" id="s_dec">小数を含める</label>
-    <p class="hint">1〜72桁（無量大数の位）まで。桁が少ないほど出やすい。</p>
+    <p class="hint">ほとんどは1〜6桁。たまにネタとして、無量大数の位（72桁）までのバカデカ数字がまざります。5桁以上は端数をそろえて出します（例：47,000）。</p>
   </div>
 
   <div class="sec" data-show="preset"><h3>お題のカテゴリ</h3>
@@ -250,7 +250,7 @@ textarea.t{min-height:92px;resize:vertical}
       <label class="lab" for="cwIn" style="margin-top:0">あなたのお題（改行かカンマ区切り）</label>
       <textarea id="cwIn" class="t" placeholder="たこ焼き&#10;ペンギン&#10;東京タワー"></textarea>
       <div class="row" style="margin-top:6px"><button class="b" id="cwSend">登録する</button><span class="hint" id="cwMine" style="margin:0"></span></div>
-      <p class="hint">自分が書いたお題は自分には配られません。ほかの人の書いたお題は見えません。</p>
+      <p class="hint" id="cwRule"></p>
     </div>
     <p class="hint" id="cwCount"></p>
     <div id="cwHost">
@@ -524,7 +524,7 @@ function sanSet(a){const o={},src=a||{};
   return o}
 function applyAct(pid,a){if(!S||!a||typeof a!=='object'||!pid)return;const pl=S.p.find(x=>x.id===pid);const P=priv(pid);const prev=snap();
   switch(a.t){
-  case'set':{if(pid!==S.h)return;const o=sanSet(a.s);Object.assign(S.s,o);if('gn' in o&&S.ph==='lobby'){S.g=S.g.slice(0,S.s.gn).padEnd(S.s.gn,'c')}break}
+  case'set':{if(pid!==S.h)return;const o=sanSet(a.s);Object.assign(S.s,o);if('cw' in o||'m' in o)rebuildPool();if('gn' in o&&S.ph==='lobby'){S.g=S.g.slice(0,S.s.gn).padEnd(S.s.gn,'c')}break}
   case'deal':{if(pid!==S.h||S.s.m==='gm')return;hostDeal();return}
   case'gmdeal':{if(!isGMpid(pid)||!(a.rd>S.rd))return;S.rd=a.rd;S.ph='play';S.ck=[];S.cv={};S.tm=null;S.p.forEach(p=>p.sp=false);break}
   case'redeal':{if(!isGMpid(pid)||!S.p.some(p=>p.id===a.id))return;S.cv[a.id]=(S.cv[a.id]||0)+1;S.ck=S.ck.filter(x=>x!==a.id);break}
@@ -550,18 +550,23 @@ function applyAct(pid,a){if(!S||!a||typeof a!=='object'||!pid)return;const pl=S.
 
 /* ---- お題を作る（配る人の端末だけ） ---- */
 function presetDeck(){const s=S.s;const out=[];for(const ch of s.cats||''){const c=CATS[+ch];if(!c)continue;const ws=c.bonus?c.e:s.diff==='e'?c.e:s.diff==='n'?c.h:c.e.concat(c.h);ws.forEach(w=>out.push({w,c:c.n}))}return out}
-function rebuildPool(){if(!S)return;const pool=[];for(const [a,ws] of Object.entries(H.sub))for(const w of ws)if(!H.usedC.has(a+'|'+w))pool.push({w,a});S.pc={};for(const [a,ws] of Object.entries(H.sub))S.pc[a]=ws.length;S.dk=pool.length;return pool}
-function bigRand(){const s=S.s,W=[[70,25,5],[50,35,15],[30,35,35]][s.bd|0],r=R(100),b=r<W[0]?0:r<W[0]+W[1]?1:2,[lo,hi]=[[1,4],[5,12],[13,72]][b],len=lo+R(hi-lo+1);
-  let t=String(1+R(9));for(let i=1;i<len;i++)t+=R(10);
-  if(s.dec&&Math.random()<.3){let f='';for(let i=0,n=1+R(3);i<n;i++)f+=R(10);f=f.replace(/0+$/,'');if(f)t+='.'+f}
+function hostWords(){const w=[...new Set($('#cwIn').value.split(/[\n,、，]/).map(x=>clean(x,30)).filter(Boolean))].slice(0,200);store.set('mywords',$('#cwIn').value);if(w.length)H.sub[PID]=w;else delete H.sub[PID];rebuildPool();$('#cwMine').textContent=w.length?w.length+'個を登録しました':''}
+function subs(){return S.s.cw==='h'?Object.entries(H.sub).filter(([a])=>a===S.h):Object.entries(H.sub)}
+function rebuildPool(){if(!S)return;const pool=[];for(const [a,ws] of subs())for(const w of ws)if(!H.usedC.has(a+'|'+w))pool.push({w,a});S.pc={};for(const [a,ws] of subs())S.pc[a]=ws.length;S.dk=pool.length;return pool}
+// 桁が大きい数は上から1〜2桁だけ残して端数をそろえる（例：47,000 / 3,800,000 / 2,000,000,000,000）
+function tidyDigits(len){return len<=4?len:len<=8?2:(Math.random()<.6?1:2)}
+function tidyNum(v){const a=Math.abs(v);if(a<10000)return v;const d=String(Math.trunc(a)).length,m=10**(d-2);return Math.sign(v)*Math.round(a/m)*m}
+function bigRand(){const s=S.s,W=[[45,47,5,3],[40,40,10,10],[30,30,15,25]][s.bd|0],B=[[1,3],[4,6],[7,12],[13,72]];let r=R(100),b=0;while(b<3&&r>=W[b]){r-=W[b];b++}const [lo,hi]=B[b],len=lo+R(hi-lo+1),sig=tidyDigits(len);
+  let t=String(1+R(9));for(let i=1;i<len;i++)t+=i<sig?R(10):'0';
+  if(s.dec&&len<=4&&Math.random()<.3){let f='';for(let i=0,n=1+R(2);i<n;i++)f+=R(10);f=f.replace(/0+$/,'');if(f)t+='.'+f}
   if(s.neg&&Math.random()<.5)t='-'+t;return{t,k:'n',dg:len}}
 function genCards(ids){const s=S.s,n=ids.length,out={};
   if(s.m==='range'){let lo=s.rk==='dg'?1:Math.min(s.rmin,s.rmax),hi=s.rk==='dg'?10**s.rdg-1:Math.max(s.rmin,s.rmax);const span=hi-lo+1,uq=s.uq&&span>=n,used=new Set();
-    for(const id of ids){let v,tries=0;do{v=lo+Math.floor(Math.random()*span)}while(uq&&used.has(v)&&++tries<500);used.add(v);out[id]={t:String(v),k:'n'}}return out}
+    for(const id of ids){let v,tries=0;do{v=tidyNum(lo+Math.floor(Math.random()*span));if(v<lo)v=lo;if(v>hi)v=hi}while(uq&&used.has(v)&&++tries<500);used.add(v);out[id]={t:String(v),k:'n'}}return out}
   if(s.m==='rand'){for(const id of ids)out[id]=bigRand();return out}
   if(s.m==='preset'){let deck=presetDeck();if(!deck.length){toast('カテゴリを1つ以上選んでください');return null}let av=deck.filter(d=>!H.usedP.has(d.w));if(av.length<n){H.usedP.clear();av=deck}av=shuf(av);ids.forEach((id,i)=>{const d=av[i%av.length];H.usedP.add(d.w);out[id]={t:d.w,k:'w',c:s.hint?d.c:''}});S.dk=deck.length-H.usedP.size;return out}
   if(s.m==='custom'){const pool=rebuildPool();if(pool.length<n){toast('お題が足りません（'+n+'個以上必要）');return null}
-    for(let t=0;t<80;t++){const p=shuf(pool),taken=new Set();let ok=true;for(const id of ids){const k=p.findIndex((x,j)=>!taken.has(j)&&x.a!==id);if(k<0){ok=false;break}taken.add(k);out[id]={t:p[k].w,k:'w',_k:p[k].a+'|'+p[k].w}}if(ok)break}
+    for(let t=0;t<80;t++){const p=shuf(pool),taken=new Set();let ok=true;for(const id of ids){const k=p.findIndex((x,j)=>!taken.has(j)&&(s.cw==='h'||x.a!==id));if(k<0){ok=false;break}taken.add(k);out[id]={t:p[k].w,k:'w',_k:p[k].a+'|'+p[k].w}}if(ok)break}
     if(Object.keys(out).length<n){toast('自分のお題を避けて配れませんでした。お題を増やしてください');return null}
     for(const id of ids){H.usedC.add(out[id]._k);delete out[id]._k}rebuildPool();return out}
   if(s.m==='wolf'){if(n<3){toast('ワードウルフは3人から遊べます');return null}let pairs=WOLF;if(s.wsrc==='c'){pairs=$('#wpIn').value.split('\n').map(l=>l.split(/[\/／,，、]/).map(x=>clean(x,30))).filter(p=>p.length>=2&&p[0]&&p[1]);if(!pairs.length){toast('お題ペアを入力してください');return null}}
@@ -620,7 +625,7 @@ async function enterRoom(code,create){
     else $('#conn').classList.add('on');
     setPres({pid:PID,n:name,c:pref.color,pub:CR.pub,cur:null,hold:null});
     $('#top').hidden=true;$('#hud').hidden=false;$('#codeTxt').textContent=code;$('#lCode').textContent=code;
-    if(create){S=newState();H.sub={};H.usedC.clear();H.usedP.clear();bcast(null);if(NET.solo)$('#banner').hidden=false,$('#banner').textContent='ひとり動作確認モード：通信の設定がまだなので、ほかの人は入れません。'}
+    if(create){S=newState();H.sub={};H.usedC.clear();H.usedP.clear();hostWords();bcast(null);if(NET.solo)$('#banner').hidden=false,$('#banner').textContent='ひとり動作確認モード：通信の設定がまだなので、ほかの人は入れません。'}
     else{S=null;renderAll();const b=$('#banner');b.hidden=false;b.innerHTML='<span id="waitNote">部屋を探しています…</span>';emit('hello',{rd:-1});
       setTimeout(()=>{if(!S&&ROOM===code)emit('hello',{rd:-1})},2500);
       setTimeout(()=>{if(!S&&ROOM===code){b.textContent='部屋が見つかりません。コードが合っているか、ホストが部屋を開いているか確認してください。'}},8000)}
@@ -662,6 +667,7 @@ function buildLobby(){
   $('#cwExport').onclick=()=>{const all=Object.values(H.sub).flat();if(!all.length)return toast('登録済みのお題がありません');copy(btoa(unescape(encodeURIComponent(JSON.stringify(all)))))};
   $('#cwLoad').onclick=()=>{try{const a=JSON.parse(decodeURIComponent(escape(atob($('#cwCode').value.trim()))));if(!Array.isArray(a))throw 0;const w=a.map(x=>clean(x,30)).filter(Boolean).slice(0,200);$('#cwIn').value=w.join('\n');H.sub[PID]=w;rebuildPool();bcast(snap());toast(w.length+'個のお題を読み込みました')}catch(e){toast('コードを読み込めませんでした')}};
   $('#cwIn').value=store.get('mywords','');
+  let cwT=0;$('#cwIn').addEventListener('input',()=>{if(!isHost())return;clearTimeout(cwT);cwT=setTimeout(()=>{hostWords();bcast(snap())},500)});
   $('#s_wsrc').addEventListener('change',()=>{$('#wpBox').hidden=$('#s_wsrc').value!=='c'});
 }
 function renderLobby(){const show=S.ph==='lobby';$('#lobby').hidden=!show;if(!show)return;const host=isHost(),s=S.s;
@@ -673,6 +679,7 @@ function renderLobby(){const show=S.ph==='lobby';$('#lobby').hidden=!show;if(!sh
   for(const k of SKEYS){const el=$('#s_'+k);if(!el)continue;el.disabled=!host;if(el===document.activeElement)continue;if(el.type==='checkbox')el.checked=!!s[k];else el.value=s[k]??''}
   $$('.cat').forEach(c=>{c.checked=(s.cats||'').includes(c.dataset.i);c.disabled=!host});
   $('#wpBox').hidden=!(host&&s.wsrc==='c');
+  $('#cwRule').textContent=s.cw==='h'?'ホストが登録したお題の中から全員に配ります。ホストはお題の一覧を知っているので、ホストも遊ぶときはそのつもりで。':'自分が書いたお題は自分には配られません。ほかの人の書いたお題は見えません。';
   const canWrite=host||s.cw==='a';$('#cwBox').hidden=!canWrite;$('#cwHost').hidden=!host;
   const tot=Object.values(S.pc).reduce((a,b)=>a+b,0);$('#cwCount').textContent='登録済み：'+(Object.entries(S.pc).map(([id,n])=>pname(id)+' '+n+'個').join('、')||'まだありません')+'　残り '+S.dk+'個（'+holders().length+'個以上必要）';
   const n=holders().length+S.p.filter(p=>p.sp&&!isGMpid(p.id)).length;let hint='',ok=n>=2;
