@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>みえないお題 オンライン卓</title>
-<meta name="claude:search" content="自分のお題だけが見えない当てっこゲームを、最大6人で遊べるオンラインの3Dテーブル。ホストが作った部屋コードで集まり、数字当て・お題当て・ワードウルフ・ゲームマスターモードを口頭で遊ぶ。机の上の宝石を動かしてポイントを管理し、公開ボタンで全員のカードを並べる。インディアンポーカー風のパーティーゲーム卓。">
+<title>みんなであそぼう お題あて卓</title>
+<meta name="claude:search" content="みんなであそぼう お題あて卓。自分のお題だけが見えない当てっこゲームを、最大6人で遊べるオンラインの3Dテーブル。ホストが作った部屋コードで集まり、数字当て・お題当て・ワードウルフ・ゲームマスターモードを口頭で遊ぶ。机の上の宝石を動かしてポイントを管理し、公開ボタンで全員のカードを並べる。インディアンポーカー風のパーティーゲーム卓。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -44,6 +44,7 @@ textarea.t{min-height:92px;resize:vertical}
 #top{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 40%,#0000 30%,#0b1214cc 80%)}
 #top .card{width:min(440px,100%);padding:28px 26px 22px}
 .logo{font-family:"Dela Gothic One",sans-serif;font-size:clamp(34px,7vw,46px);line-height:1.05;letter-spacing:.02em;margin:0;color:var(--ink)}
+.kick{margin:0 0 6px;font:900 clamp(17px,3.6vw,21px)/1.2 "Zen Maru Gothic",sans-serif;color:var(--gold);letter-spacing:.12em}
 .logo span{display:inline-block;background:var(--ink);color:var(--cream);padding:0 .18em;border-radius:.15em;transform:rotate(-3deg)}
 .sub{margin:8px 0 18px;color:var(--mute);font-size:14px}
 .lab{display:block;font-weight:700;font-size:13px;margin:12px 0 6px;color:var(--mute)}
@@ -59,7 +60,8 @@ textarea.t{min-height:92px;resize:vertical}
 </style>
 <div id="top">
   <div class="card">
-    <h1 class="logo">みえない<br><span>お題</span> 卓</h1>
+    <p class="kick">みんなであそぼう</p>
+    <h1 class="logo"><span>お題あて</span>卓</h1>
     <p class="sub">自分のお題だけ見えない、当てっこゲームのオンライン卓。最大6人。進行は通話でおしゃべりしながら。</p>
     <label class="lab" for="nameIn">ニックネーム</label>
     <input id="nameIn" class="t" maxlength="12" placeholder="なまえ" autocomplete="off">
@@ -69,7 +71,7 @@ textarea.t{min-height:92px;resize:vertical}
     <div class="or">コードで参加</div>
     <div class="row"><input id="codeIn" class="t" maxlength="6" placeholder="K7QF2M" autocomplete="off"><button class="b" id="bJoin">参加</button></div>
     <p id="netState">通信を準備しています…</p>
-    <p class="note">通話はDiscordやLINEなど、いつもの通話アプリを使ってください。<span style="float:right;opacity:.6">v6</span></p>
+    <p class="note">通話はDiscordやLINEなど、いつもの通話アプリを使ってください。<span style="float:right;opacity:.6">v7</span></p>
   </div>
 </div>
 
@@ -195,6 +197,7 @@ textarea.t{min-height:92px;resize:vertical}
 .cats{display:flex;flex-wrap:wrap;gap:6px}
 .cats label{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#fff;border:1.5px solid var(--line);cursor:pointer;font-size:13px}
 .cats input{accent-color:var(--ink)}
+.cats label.bonus{border-style:dashed;border-color:var(--gold);background:#fff8e6}
 .hint{font-size:12.5px;color:var(--mute);margin:6px 0 0}
 #lobby :disabled{opacity:.65;cursor:default}
 .deal{position:sticky;bottom:-22px;margin:18px -18px -22px;padding:12px 18px 16px;background:linear-gradient(#fbf5e800,var(--cream) 30%)}
@@ -372,6 +375,8 @@ const CATS=[
 ['四字熟語','一石二鳥,十人十色,一期一会,七転八起,以心伝心,自画自賛,弱肉強食,三日坊主,一生懸命,電光石火,百発百中,大器晩成,有言実行,四苦八苦,自業自得,起承転結,東西南北,喜怒哀楽,完全無欠,一進一退','臥薪嘗胆,画竜点睛,呉越同舟,温故知新,捲土重来,針小棒大,朝三暮四,傍若無人,五里霧中,支離滅裂,馬耳東風,危機一髪,異口同音,竜頭蛇尾,羊頭狗肉'],
 ['ことわざ','猫に小判,犬も歩けば棒に当たる,猿も木から落ちる,花より団子,石の上にも三年,早起きは三文の徳,急がば回れ,ちりも積もれば山となる,七転び八起き,笑う門には福来る,転ばぬ先の杖,三人寄れば文殊の知恵,ぬかに釘,豚に真珠,鬼に金棒,井の中の蛙大海を知らず,雨降って地固まる,二兎を追う者は一兎をも得ず,好きこそ物の上手なれ,能ある鷹は爪を隠す','青菜に塩,枯れ木も山のにぎわい,情けは人のためならず,瓢箪から駒,河童の川流れ,濡れ手で粟,焼け石に水,紺屋の白袴,医者の不養生,暖簾に腕押し,渡りに船,弘法にも筆の誤り,泣きっ面に蜂,覆水盆に返らず,虻蜂取らず']
 ].map(([n,e,h])=>({n,e:e.split(','),h:h.split(',')}));
+// おまけ：にじさんじ（JP）所属ライバー。公式サイトのタレント一覧「にじさんじ」タブ、2026年12月11日時点の174人
+CATS.push({n:'にじさんじライバー',bonus:true,e:'愛園愛美,赤城ウェン,赤羽葉子,明楽レイ,飛鳥ひな,天ヶ瀬むゆ,天宮こころ,雨森小夜,アルス・アルマル,アンジュ・カトリーナ,イ ロハ,家長むぎ,五十嵐梨花,石神のぞみ,五木左京,伊波ライ,戌亥とこ,イブラヒム,宇佐美リト,宇志海いちご,卯月コウ,海妹四葉,エクス・アルビオ,エトナ クリムソン,えま★おうがすと,エリー・コニファー,える,オ ジユ,男虎,オリバー・エバンス,魁星,甲斐田晴,ガオン,加賀美ハヤト,語部紡,蝸堂みかる,叶,鏑木ろこ,神永タイガ,神田笑一,綺沙良,北小路ヒスイ,北見遊征,雲母たまこ,ギルザレンⅢ世,葛葉,倉持めると,九里詠太,来栖夏芽,黒井しば,弦月藤士郎,剣持刀也,小々波いるか,小清水透,梢桃音,小柳ロウ,佐伯イッテツ,三枝明那,早乙女ベリー,榊ネス,酒寄颯馬,桜凛月,笹木咲,椎名唯華,シェリン・バーガンディ,栞葉るり,司賀りこ,四季凪アキラ,獅子堂あかり,静凛,シスター・クレア,篠宮ゆの,渋谷ハジメ,ジョー・力一,白砂あやね,白雪巴,城瀬いすみ,周央サンゴ,健屋花那,鈴木勝,鈴原るる,皇れお,セフィナ,セラフ・ダズルガーデン,千凛あゆむ,ソ ナギ,ソフィア・ヴァレンタイン,空星きらめ,鷹宮リオン,立伝都々,珠乃井ナナ,塚原大地,月ノ美兎,でびでび・でびる,デレム カド,ドーラ,東堂コハク,十河ののは,轟京子,ナ セラ,長尾景,ナギサ アルシニア,渚トラウト,七瀬すず菜,西園チグサ,ニュイ・ソシエール,猫屋敷美紅,ハ ユン,葉加瀬冬雪,ハナ マキア,花籠つばさ,花畑チャイカ,早瀬走,葉山舞鈴,春崎エアル,樋口楓,一橋綾人,緋八マナ,壱百満天原サロメ,風楽奏斗,伏見ガク,フミ,文野環,ぷりん・らら・もーど,フレン・E・ルスタリオ,不破湊,ベルモンド・バンデラス,星川サラ,星導ショウ,ぽめろ・ぱんち,先斗寧,本間ひまわり,舞元啓介,魔界ノりりむ,ましろ爻,町田ちま,魔使マオ,御子神琴音,水面まどか,ミラン・ケストレル,ミン スゥーハ,叢雲カゲツ,モイラ,物述有栖,森中花咲,夜牛詩乃,矢車りね,社築,山神カルタ,山田龍一郎,ヤン ナリ,夕陽リリ,雪城眞尋,夢月ロア,夢追翔,夜見れな,ライ ガリレイ,ライラ アルストロエメリア,ラトナ・プティ,リゼ・ヘルエスタ,リュ ハリ,緑仙,リュール・ファクトゥール,竜胆尊,ルイス・キャミー,ルンルン,Rei7,レイン・パターソン,レヴィ・エリファ,レオス・ヴィンセント,レヨン,ローレン・イロアス,ロビュスト・ファクトゥール,渡会雲雀'.split(','),h:[]});
 const WOLF='うどん/そば,犬/猫,海/プール,コーヒー/紅茶,夏休み/冬休み,電車/バス,映画館/水族館,ラーメン/つけ麺,枕/布団,雪/雨,カレー/シチュー,サッカー/バスケットボール,パン/ごはん,遊園地/動物園,歯ブラシ/くし,誕生日/クリスマス,先生/医者,ギター/ピアノ,焼肉/すき焼き,図書館/本屋,朝/夜,ケーキ/パフェ,温泉/銭湯,ハンバーガー/サンドイッチ,鉛筆/ボールペン,新幹線/飛行機,ゾウ/キリン,花火/お祭り,傘/レインコート,スマホ/パソコン,寿司/刺身,富士山/エベレスト,お化け屋敷/ジェットコースター,卵焼き/目玉焼き,公園/校庭,漫画/アニメ,入学式/卒業式,コンビニ/スーパー,金魚/メダカ,腕時計/目覚まし時計'.split(',').map(s=>s.split('/'));
 
 const store={get(k,d){try{const v=localStorage.getItem('odai-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('odai-'+k,JSON.stringify(v))}catch(e){}}};
@@ -513,7 +518,7 @@ function sanSet(a){const o={},src=a||{};
   for(const k of ['uq','neg','dec','hint','pk','mj','ta'])if(k in src)o[k]=!!src[k];
   const num=(k,lo,hi)=>{if(k in src){const v=Math.round(+src[k]);if(isFinite(v))o[k]=Math.max(lo,Math.min(hi,v))}};
   num('rmin',-1e15,1e15);num('rmax',-1e15,1e15);num('rdg',1,15);num('gn',10,60);num('bd',0,2);num('wn',1,2);
-  if('cats' in src)o.cats=[...new Set(String(src.cats).replace(/[^0-8]/g,''))].join('');
+  if('cats' in src)o.cats=[...new Set(String(src.cats).replace(/[^0-9]/g,''))].join('');
   if('gm' in src&&S.p.some(p=>p.id===src.gm))o.gm=src.gm;
   if('call' in src){const c=String(src.call).trim().slice(0,300);o.call=/^https:\/\/\S+$/.test(c)?c:''}
   return o}
@@ -544,7 +549,7 @@ function applyAct(pid,a){if(!S||!a||typeof a!=='object'||!pid)return;const pl=S.
   bcast(prev)}
 
 /* ---- お題を作る（配る人の端末だけ） ---- */
-function presetDeck(){const s=S.s;const out=[];for(const ch of s.cats||''){const c=CATS[+ch];if(!c)continue;const ws=s.diff==='e'?c.e:s.diff==='n'?c.h:c.e.concat(c.h);ws.forEach(w=>out.push({w,c:c.n}))}return out}
+function presetDeck(){const s=S.s;const out=[];for(const ch of s.cats||''){const c=CATS[+ch];if(!c)continue;const ws=c.bonus?c.e:s.diff==='e'?c.e:s.diff==='n'?c.h:c.e.concat(c.h);ws.forEach(w=>out.push({w,c:c.n}))}return out}
 function rebuildPool(){if(!S)return;const pool=[];for(const [a,ws] of Object.entries(H.sub))for(const w of ws)if(!H.usedC.has(a+'|'+w))pool.push({w,a});S.pc={};for(const [a,ws] of Object.entries(H.sub))S.pc[a]=ws.length;S.dk=pool.length;return pool}
 function bigRand(){const s=S.s,W=[[70,25,5],[50,35,15],[30,35,35]][s.bd|0],r=R(100),b=r<W[0]?0:r<W[0]+W[1]?1:2,[lo,hi]=[[1,4],[5,12],[13,72]][b],len=lo+R(hi-lo+1);
   let t=String(1+R(9));for(let i=1;i<len;i++)t+=R(10);
@@ -578,7 +583,7 @@ async function hostDeal(){const ids=holders().map(p=>p.id).concat(S.p.filter(p=>
 /* ================= GM ================= */
 const gmIn={},gmW={maj:'',min:'',wolves:new Set()};
 const mk=t=>{t=clean(t,40);return{t,k:/^-?\d+(\.\d+)?$/.test(t)?'n':'w'}};
-const randWord=()=>{const c=CATS[R(CATS.length)],ws=c.e.concat(c.h);return ws[R(ws.length)]};
+const randWord=()=>{const cs=CATS.filter(c=>!c.bonus),c=cs[R(cs.length)],ws=c.e.concat(c.h);return ws[R(ws.length)]};
 function gmTargets(){return S.p.filter(p=>p.id!==PID)}
 async function gmDeal(){const ps=gmTargets();if(!ps.length)return toast('プレイヤーがいません');const cards={};
   if(S.s.gst==='w'){const a=clean(gmW.maj,40),b=clean(gmW.min,40);if(!a||!b)return toast('2つのお題を入れてください');if(!gmW.wolves.size)return toast('ウルフを1人以上えらんでください');ps.forEach(p=>cards[p.id]={t:gmW.wolves.has(p.id)?b:a,k:'w'})}
@@ -645,7 +650,7 @@ function renderAll(){if(!S){$('#plist').innerHTML='';$('#lobby').hidden=$('#gm')
 
 const SKEYS=['rk','rmin','rmax','rdg','uq','bd','neg','dec','hint','diff','cw','wn','wsrc','gst','gp','gn','rp','pk','mj','tp','ta','call','gm'];
 function buildLobby(){
-  $('#s_cats').innerHTML=CATS.map((c,i)=>'<label><input type="checkbox" class="cat" data-i="'+i+'">'+esc(c.n)+'</label>').join('');
+  $('#s_cats').innerHTML=CATS.map((c,i)=>'<label'+(c.bonus?' class="bonus"':'')+'><input type="checkbox" class="cat" data-i="'+i+'">'+(c.bonus?'おまけ：':'')+esc(c.n)+'</label>').join('');
   $$('#modes button').forEach(b=>b.onclick=()=>{if(isHost())act({t:'set',s:{m:b.dataset.m}})});
   for(const k of SKEYS){const el=$('#s_'+k);if(!el)continue;el.addEventListener('change',()=>{if(!isHost())return;let v=el.type==='checkbox'?el.checked:el.value;if(['bd','wn','rmin','rmax','rdg','gn'].includes(k))v=+v;act({t:'set',s:{[k]:v}})})}
   $('#s_cats').addEventListener('change',()=>{if(isHost())act({t:'set',s:{cats:$$('.cat').filter(c=>c.checked).map(c=>c.dataset.i).join('')}})});
