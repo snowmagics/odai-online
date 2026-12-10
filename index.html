@@ -69,7 +69,7 @@ textarea.t{min-height:92px;resize:vertical}
     <div class="or">コードで参加</div>
     <div class="row"><input id="codeIn" class="t" maxlength="6" placeholder="K7QF2M" autocomplete="off"><button class="b" id="bJoin">参加</button></div>
     <p id="netState">通信を準備しています…</p>
-    <p class="note">通話はDiscordやLINEなど、いつもの通話アプリを使ってください。<span style="float:right;opacity:.6">v4</span></p>
+    <p class="note">通話はDiscordやLINEなど、いつもの通話アプリを使ってください。<span style="float:right;opacity:.6">v5</span></p>
   </div>
 </div>
 
@@ -147,6 +147,8 @@ textarea.t{min-height:92px;resize:vertical}
       <button id="bView" aria-pressed="false">俯瞰</button>
       <button id="bNum" aria-pressed="false">漢数字</button>
       <button id="bInv" aria-pressed="false">視点の上下を反転</button>
+      <button id="bBgm" aria-pressed="false">BGM</button>
+      <button id="bSfx" aria-pressed="false">効果音</button>
       <a id="bCall" class="btn gold" target="_blank" rel="noopener" hidden>通話に参加</a>
       <button id="bLeave">退出</button>
     </div>
@@ -443,7 +445,7 @@ const nameBySeat=c=>{if(c==='c')return'中央';const p=S.p.find(x=>String(x.s)==
 
 function newState(){const s={...DEF,gm:PID};return{v:1,h:PID,ph:'lobby',rd:0,s,p:[{id:PID,n:clean(pref.name)||'ホスト',c:pref.color,s:0,sp:false}],ck:[],cv:{},g:'c'.repeat(s.gn),lg:[],tm:null,pc:{},dk:0,now:Date.now()}}
 function bcast(prev){if(!isHost())return;S.v++;S.now=Date.now();while(JSON.stringify(S).length>3800&&S.lg.length)S.lg.shift();H.lastBc=Date.now();emit('st',S);afterState(prev)}
-const snap=()=>S?{rd:S.rd,ph:S.ph,ck:S.ck.slice(),tm:S.tm}:null;
+const snap=()=>S?{rd:S.rd,ph:S.ph,ck:S.ck.slice(),tm:S.tm,n:S.p.length}:null;
 function act(a){if(!S)return;if(isHost())applyAct(PID,a);else emit('act',a)}
 
 function onSt(msg){const n=msg.data;if(msg.sameTab||!n||typeof n!=='object'||!Array.isArray(n.p)||typeof n.s!=='object'||typeof n.g!=='string')return;
@@ -458,6 +460,7 @@ function afterState(prev){
   const pck=prev?.ck||[];
   for(const p of pck)if(!S.ck.includes(p))delete K.opened[p];
   for(const p of S.ck)if(!pck.includes(p))schedulePeek(p);
+  if(prev){if(S.ph==='play'&&prev.rd!==S.rd)sfx('deal');else if(S.ck.some(p=>!pck.includes(p)))sfx('flip');if(prev.ph!=='revealed'&&S.ph==='revealed')sfx('reveal');if(S.p.length>(prev.n||0))sfx('join')}
   if(S.ph==='revealed'&&K.sentRev!==S.rd){K.sentRev=S.rd;sendReveal()}
   if(prev&&prev.ph!=='revealed'&&S.ph==='revealed'){pref.over=true}
   if(prev&&prev.ph==='revealed'&&S.ph!=='revealed'){pref.over=false}
@@ -589,7 +592,7 @@ async function dispatch(msg){try{switch(msg.topic){
   case'hello':onHello(msg);break;
   case'deal':case'share':{const o=await unseal(msg);if(o)applyBundle(o);break}
   case'open':onOpen(msg);break;
-  case'react':{const pid=msg.sameTab?PID:pidOfPeer(msg.peer);const i=msg.data&&msg.data.s|0;if(pid&&STAMPS[i])showStamp(pid,STAMPS[i]);break}
+  case'react':{const pid=msg.sameTab?PID:pidOfPeer(msg.peer);const i=msg.data&&msg.data.s|0;if(pid&&STAMPS[i]){showStamp(pid,STAMPS[i]);sfx('pop')}break}
   case'words':{if(!isHost())break;const o=await unseal(msg);const pid=pidOfPeer(msg.peer);if(!o||!pid||!Array.isArray(o.w))break;if(S.s.cw==='h')break;H.sub[pid]=o.w.map(w=>clean(w,30)).filter(Boolean).slice(0,100);rebuildPool();bcast(snap());break}
 }}catch(e){console.warn(e)}}
 
@@ -622,7 +625,7 @@ function onPeersChange(){if(isHost())hostPeers();const sig=peersList().map(p=>p.
 
 /* ================= 表示（HTML） ================= */
 function gemCount(c){let n=0;for(const x of S.g)if(x===c)n++;return n}
-let bannerHide='';
+let bannerHide='';setInterval(()=>{G.gemReady=!!S},1500);
 function renderAll(){if(!S){$('#plist').innerHTML='';$('#lobby').hidden=$('#gm').hidden=$('#result').hidden=true;syncScene();return}
   const me=meP();
   $('#plist').innerHTML=S.p.slice().sort((a,b)=>a.s-b.s).map(p=>{const tags=[p.id===PID?'あなた':'',p.id===S.h?'ホスト':'',isGMpid(p.id)?'GM':'',p.sp?'観戦':'',p.off?'再接続待ち':'',S.ck.includes(p.id)?'確認済み':''].filter(Boolean).map(t=>'<span class="tag">'+t+'</span>').join('');return'<span class="pl'+(p.off?' off':'')+'"><i style="background:'+COLORS[p.c%6]+'"></i>'+esc(p.n)+' <span class="g">◆'+gemCount(String(p.s))+'</span>'+tags+'</span>'}).join('')+'<span class="pl"><i style="background:#c9a24a"></i>中央 <span class="g">◆'+gemCount('c')+'</span></span>';
@@ -693,9 +696,37 @@ const fmt=c=>c.k==='n'?(pref.kanji?fmtKanji(c.t):fmtArab(c.t)):c.t;
 
 function renderTimer(){const tm=S&&S.tm;$('#clock').hidden=!tm;$('#tmNote').textContent=S&&!(S.s.tp==='a'||priv(PID))?'タイマーはホストが操作します。':'時間切れは音でお知らせ'+(S&&S.s.ta?'し、自動で公開します。':'します（自動では公開しません）。');$('#tmPause').textContent=tm&&tm.pr!=null?'再開':'一時停止'}
 let beepFor=0;
-function tickClock(){if(!S||!S.tm)return;const tm=S.tm;const rem=tm.pr!=null?tm.pr:tm.e-(Date.now()+clockOff);const r=Math.max(0,Math.ceil(rem/1000));const el=$('#clock');el.textContent=String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0');el.classList.toggle('warn',r<=10&&tm.pr==null);el.classList.toggle('paused',tm.pr!=null);G.clockText=el.textContent;if(rem<=0&&tm.pr==null&&beepFor!==tm.e){beepFor=tm.e;beep()}}
+function tickClock(){if(!S||!S.tm)return;const tm=S.tm;const rem=tm.pr!=null?tm.pr:tm.e-(Date.now()+clockOff);const r=Math.max(0,Math.ceil(rem/1000));const el=$('#clock');el.textContent=String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0');el.classList.toggle('warn',r<=10&&tm.pr==null);el.classList.toggle('paused',tm.pr!=null);G.clockText=el.textContent;if(rem<=0&&tm.pr==null&&beepFor!==tm.e){beepFor=tm.e;beep()}if(tm.pr==null&&r>0&&r<=5&&G.lastTick!==r){G.lastTick=r;sfx('tick')}}
 setInterval(tickClock,250);
-let actx=null;function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,actx.currentTime+d);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d+.2);o.connect(g).connect(actx.destination);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.22)})}catch(e){}}
+/* ================= 音（オルゴール風BGMと効果音。音源ファイルなしでその場で鳴らす） ================= */
+const AU={ctx:null,bgm:store.get('bgm',false),sfx:store.get('sfx',true),step:0,next:0,timer:0,last:{}};
+function ac(){try{if(!AU.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const c=new C();AU.ctx=c;AU.master=c.createGain();AU.master.gain.value=.9;AU.master.connect(c.destination);AU.bgmG=c.createGain();AU.bgmG.gain.value=.16;AU.bgmG.connect(AU.master);AU.sfxG=c.createGain();AU.sfxG.gain.value=.55;AU.sfxG.connect(AU.master)}if(AU.ctx.state==='suspended')AU.ctx.resume();return AU.ctx}catch(e){return null}}
+const NF=n=>440*2**((n-69)/12);
+function tone(f,t,dur,o={}){const c=AU.ctx,os=c.createOscillator(),g=c.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+(o.glide||dur*.6));g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.vol||.3,t+(o.att||.006));g.gain.exponentialRampToValueAtTime(.0001,t+dur);os.connect(g).connect(o.dest||AU.sfxG);os.start(t);os.stop(t+dur+.05)}
+function bell(n,t,dur,vol,dest){const f=NF(n);tone(f,t,dur,{vol,dest});tone(f*2,t,dur*.55,{vol:vol*.28,dest});tone(f*3.01,t,dur*.25,{vol:vol*.1,dest})}
+const SFX={
+  pick:t=>{bell(88,t,.22,.22)},
+  drop:t=>{tone(NF(93),t,.07,{type:'triangle',vol:.14});tone(NF(98),t+.04,.09,{type:'triangle',vol:.1})},
+  deal:t=>{[72,76,79,84,88].forEach((n,i)=>bell(n,t+i*.06,.3,.16))},
+  flip:t=>{tone(NF(79),t,.22,{vol:.22,to:NF(91),glide:.12});bell(91,t+.12,.35,.14)},
+  reveal:t=>{[72,76,79,84].forEach((n,i)=>bell(n,t+i*.11,.5,.2));[72,76,79,84,88].forEach(n=>bell(n,t+.5,1.4,.12))},
+  pop:t=>{tone(520,t,.12,{vol:.25,to:1250,glide:.07});tone(1600,t+.05,.08,{vol:.06})},
+  join:t=>{bell(84,t,.4,.18);bell(91,t+.13,.6,.18)},
+  tick:t=>{tone(NF(96),t,.05,{type:'triangle',vol:.08})},
+  timeup:t=>{[0,.32,.64].forEach(d=>{bell(89,t+d,.5,.26);bell(84,t+d+.12,.5,.2)})}
+};
+function sfx(name){if(!AU.sfx||!SFX[name])return;const c=ac();if(!c)return;const now=c.currentTime;if(AU.last[name]&&now-AU.last[name]<.05)return;AU.last[name]=now;try{SFX[name](now+.01)}catch(e){}}
+const beep=()=>sfx('timeup');
+const MEL=[76,79,84,79,76,79,81,79, 76,72,76,79,81,79,76,74, 77,81,84,81,79,77,76,77, 79,74,79,83,86,83,79,0, 84,83,84,79,76,79,84,86, 88,86,84,81,84,81,76,79, 81,79,77,76,74,77,81,84, 83,79,74,79,72,0,0,0];
+const BASS=[48,45,41,43,48,45,41,43],CH=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]];
+function bgmTick(){const c=AU.ctx;if(!c||!AU.bgm)return;const st=60/100/2;if(AU.next<c.currentTime)AU.next=c.currentTime+.05;
+  while(AU.next<c.currentTime+.35){const i=AU.step%64,bar=Math.floor(i/8),t=AU.next;const m=MEL[i];if(m)bell(m,t,.9,.13,AU.bgmG);
+    if(i%8===0){tone(NF(BASS[bar]),t,1.1,{vol:.16,dest:AU.bgmG});CH[bar%4].forEach((n,k)=>bell(n+12,t+.02+k*.03,1.2,.035,AU.bgmG))}
+    if(i%8===4)tone(NF(BASS[bar]+7),t,.6,{vol:.08,dest:AU.bgmG});
+    AU.step++;AU.next+=st}}
+function setBgm(on){AU.bgm=on;store.set('bgm',on);clearInterval(AU.timer);if(on){if(!ac())return;AU.step=0;AU.next=0;AU.timer=setInterval(bgmTick,90);bgmTick()}}
+document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()});
+document.addEventListener('pointerdown',function first(){document.removeEventListener('pointerdown',first,true);if(AU.bgm)setBgm(true);else ac()},true);
 
 /* ================= 3D ================= */
 const G={ok:false,dealAnim:false,clockText:'',stamps:{}};
@@ -791,7 +822,7 @@ function frame(dt,t){const cam=G.cam,k=1-Math.exp(-dt*6);
     const held={};for(const pr of peersList()){const ps=pr.presence;if(!pr.sameTab&&ps&&typeof ps.hold==='number'&&Array.isArray(ps.cur))held[ps.hold]=fromCanon(+ps.cur[0]||0,+ps.cur[1]||0).setY(.45)}
     G.gems.forEach((o,i)=>{if(i>=n)return;let tg=gemTargets[i]||new T.Vector3();if(drag&&drag.i===i){o.m.position.lerp(dragPos,1-Math.exp(-dt*20));o.m.rotation.y+=dt*3;return}if(held[i])tg=held[i];
       if(o.tgt.distanceToSquared(tg)>1e-6){o.from.copy(o.m.position);o.tgt.copy(tg);o.t=0;o.d=Math.min(.75,.3+o.from.distanceTo(tg)*.12)}
-      if(o.t<1){o.t=Math.min(1,o.t+dt/o.d);const e=o.t<.5?2*o.t*o.t:1-(-2*o.t+2)**2/2;o.m.position.lerpVectors(o.from,o.tgt,e);o.m.position.y+=Math.sin(Math.PI*o.t)*Math.min(.9,.15+o.from.distanceTo(o.tgt)*.18);o.m.rotation.y=o.spin+o.t*6;o.m.rotation.x=Math.sin(o.t*Math.PI)*.8}else{o.m.position.copy(o.tgt);o.m.rotation.x=0}})}
+      if(o.t<1){o.t=Math.min(1,o.t+dt/o.d);if(o.t>=1&&G.gemReady)sfx('drop');const e=o.t<.5?2*o.t*o.t:1-(-2*o.t+2)**2/2;o.m.position.lerpVectors(o.from,o.tgt,e);o.m.position.y+=Math.sin(Math.PI*o.t)*Math.min(.9,.15+o.from.distanceTo(o.tgt)*.18);o.m.rotation.y=o.spin+o.t*6;o.m.rotation.x=Math.sin(o.t*Math.PI)*.8}else{o.m.position.copy(o.tgt);o.m.rotation.x=0}})}
   else G.gems.forEach(o=>o.m.visible=false);
   // カーソル
   const seen=new Set();if(S)for(const pr of peersList()){const ps=pr.presence;if(pr.sameTab||!ps||!Array.isArray(ps.cur)||typeof ps.pid!=='string')continue;const pl=S.p.find(p=>p.id===ps.pid);if(!pl)continue;seen.add(pr.peer);let c=G.cursors[pr.peer];if(!c){c=new T.Mesh(G.cursorGeo,new T.MeshBasicMaterial({color:COLORS[pl.c%6]}));G.sc.add(c);G.cursors[pr.peer]=c}c.material.color.set(COLORS[pl.c%6]);c.position.lerp(fromCanon(+ps.cur[0]||0,+ps.cur[1]||0).setY(.22+Math.sin(t*4)*.02),1-Math.exp(-dt*14))}
@@ -824,7 +855,7 @@ function bindPointer(cv){const ray=new T.Raycaster(),ndc=new T.Vector2(),hi=new 
   cv.addEventListener('pointerdown',e=>{$('#menu').hidden=true;if(e.button===2)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
     if(pts.size===2){if(drag){setPres({hold:null});drag=null}look=null;clearTimeout(lp);const [a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);return}
     down={x:e.clientX,y:e.clientY,moved:false};setN(e);const g=S?pickGem(e):null;
-    if(g!=null&&canMoveGem(g)){drag={i:g};ray.ray.intersectPlane(hi,dragPos);setPres({hold:g});if(e.pointerType!=='mouse')lp=setTimeout(()=>{if(drag&&drag.i===g&&down&&!down.moved){drag=null;setPres({hold:null});openMenu(g,down.x,down.y)}},550)}
+    if(g!=null&&canMoveGem(g)){drag={i:g};sfx('pick');ray.ray.intersectPlane(hi,dragPos);setPres({hold:g});if(e.pointerType!=='mouse')lp=setTimeout(()=>{if(drag&&drag.i===g&&down&&!down.moved){drag=null;setPres({hold:null});openMenu(g,down.x,down.y)}},550)}
     else look={x:e.clientX,y:e.clientY}});
   cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===2&&pinch){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(d>10){G.fov=Math.max(28,Math.min(64,G.fov*pinch/d));pinch=d}return}
@@ -863,6 +894,8 @@ $('#bView').onclick=()=>{pref.over=!pref.over;$('#bView').setAttribute('aria-pre
 $('#bNum').setAttribute('aria-pressed',pref.kanji);$('#bNum').onclick=()=>{pref.kanji=!pref.kanji;store.set('kanji',pref.kanji);$('#bNum').setAttribute('aria-pressed',pref.kanji);renderAll()};
 $('#bLeave').onclick=async()=>{if(isHost()){if(await ask('部屋を解散しますか？全員がトップに戻ります。','解散する')){act({t:'bye'});setTimeout(()=>leaveRoom(),300)}}else if(await ask('部屋から出ますか？100秒以内に戻れば同じ席に座れます。','退出する'))leaveRoom()};
 $('#bInv').setAttribute('aria-pressed',pref.inv);$('#bInv').onclick=()=>{pref.inv=!pref.inv;store.set('inv',pref.inv);$('#bInv').setAttribute('aria-pressed',pref.inv);toast(pref.inv?'上下の向きを反転しました':'上下の向きを元に戻しました')};
+$('#bBgm').setAttribute('aria-pressed',AU.bgm);$('#bBgm').onclick=()=>{setBgm(!AU.bgm);$('#bBgm').setAttribute('aria-pressed',AU.bgm)};
+$('#bSfx').setAttribute('aria-pressed',AU.sfx);$('#bSfx').onclick=()=>{AU.sfx=!AU.sfx;store.set('sfx',AU.sfx);$('#bSfx').setAttribute('aria-pressed',AU.sfx);sfx('pop')};
 $('#undoB').onclick=()=>act({t:'undo'});
 $('#stamps').innerHTML=STAMPS.map((s,i)=>'<button data-i="'+i+'">'+s+'</button>').join('');
 const tog=(btn,el,force)=>{const open=force??el.hidden;el.hidden=!open;btn.setAttribute('aria-expanded',open)};
