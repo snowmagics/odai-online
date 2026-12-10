@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[A-Z0-9]{6}$/)",
+        ".write": "auth != null && !newData.exists()",
+        "peers": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && $code.matches(/^[A-Z0-9]{6}$/)",
+            ".validate": "newData.child('p').isString() && newData.child('p').val().length <= 4096"
+          }
+        },
+        "msgs": {
+          ".indexOn": ["ts"],
+          "$mid": {
+            ".write": "auth != null && $code.matches(/^[A-Z0-9]{6}$/) && (!newData.exists() || (!data.exists() && newData.child('f').val() === auth.uid))",
+            ".validate": "newData.child('t').isString() && newData.child('t').val().length <= 16 && newData.child('d').isString() && newData.child('d').val().length <= 6000 && newData.child('ts').val() === now"
+          }
+        }
+      }
+    }
+  }
+}
