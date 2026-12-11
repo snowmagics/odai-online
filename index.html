@@ -51,6 +51,7 @@ textarea.t{min-height:92px;resize:vertical}
 .sw{display:flex;gap:8px;flex-wrap:wrap}
 .sw button{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer}
 .sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.sw button:disabled{opacity:.25;cursor:not-allowed}
 .row{display:flex;gap:8px;align-items:center}
 .or{display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--mute);font-size:13px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -72,7 +73,7 @@ textarea.t{min-height:92px;resize:vertical}
     <div class="or">コードで参加</div>
     <div class="row"><input id="codeIn" class="t" maxlength="6" placeholder="K7QF2M" autocomplete="off"><button class="b" id="bJoin">参加</button></div>
     <p id="netState">通信を準備しています…</p>
-    <p class="note">通話はDiscordやLINEなど、いつもの通話アプリを使ってください。<span style="float:right;opacity:.6">v10</span></p>
+    <p class="note">通話はDiscordやLINEなど、いつもの通話アプリを使ってください。<span style="float:right;opacity:.6">v11</span></p>
   </div>
 </div>
 
@@ -211,6 +212,11 @@ textarea.t{min-height:92px;resize:vertical}
   <div class="code"><b id="lCode"></b><button class="b gold" id="lCopy">招待リンクをコピー</button></div>
   <p class="hint">招待リンクを送るか、このコードを伝えて「コードで参加」してもらいます。ログインは不要。最大6人。</p>
   <ul class="lp" id="lPlayers"></ul>
+  <div class="sec"><h3>あなたの名前と色</h3>
+    <div class="row"><input id="meName" class="t" maxlength="12" aria-label="ニックネーム" autocomplete="off"><button class="b" id="meSave">変更</button></div>
+    <div class="sw" id="meSw" style="margin-top:8px"></div>
+    <p class="hint">ほかの人が使っている色は選べません。</p>
+  </div>
 
   <div class="sec"><h3>ゲームモード</h3>
     <div class="modes" id="modes">
@@ -540,6 +546,7 @@ function applyAct(pid,a){if(!S||!a||typeof a!=='object'||!pid)return;const pl=S.
     H.undoG=S.g;S.g=S.g.slice(0,i)+to+S.g.slice(i+1);S.lg.push([pl?pl.s:-1,from,to]);if(S.lg.length>5)S.lg.shift();break}
   case'undo':{if(pid!==S.h||!H.undoG)return;S.g=H.undoG;H.undoG=null;S.lg.push(['u']);if(S.lg.length>5)S.lg.shift();break}
   case'watch':{if(S.ph!=='lobby'||(pid!==a.id&&pid!==S.h))return;const t=S.p.find(x=>x.id===a.id);if(!t)return;if(a.on&&!t.w){S.g=S.g.split('').map(c=>c===String(t.s)?'c':c).join('');t.w=true;t.s=-1}else if(!a.on&&t.w){if(seatsUsed()>=6)return;t.w=false;t.s=freeSeat()}else return;break}
+  case'color':{const c=a.c|0;if(!pl||c<0||c>5||S.p.some(x=>x.id!==pid&&x.c===c))return;pl.c=c;break}
   case'peek':{if(!S.s.pk||S.ph!=='play'||wolfish()||!pl||pl.sp||pl.w||isGMpid(pid)||S.ck.includes(pid))return;S.ck.push(pid);break}
   case'reveal':{if(S.ph!=='play'||!(S.s.rp==='a'||P))return;S.ph='revealed';if(S.tm&&!S.tm.pr)S.tm.pr=Math.max(0,S.tm.e-Date.now());break}
   case'again':{if(pid!==S.h)return;if(!a.keep)S.g='c'.repeat(S.s.gn);if(S.s.m==='gm'){S.ph='lobby';break}hostDeal();return}
@@ -666,6 +673,10 @@ function buildLobby(){
   for(const k of SKEYS){const el=$('#s_'+k);if(!el)continue;el.addEventListener('change',()=>{if(!isHost())return;let v=el.type==='checkbox'?el.checked:el.value;if(['bd','wn','rmin','rmax','rdg','gn'].includes(k))v=+v;act({t:'set',s:{[k]:v}})})}
   $('#s_cats').addEventListener('change',()=>{if(isHost())act({t:'set',s:{cats:$$('.cat').filter(c=>c.checked).map(c=>c.dataset.i).join('')}})});
   $('#bDeal').onclick=()=>act({t:'deal'});
+  $('#meSw').innerHTML=COLORS.map((c,i)=>'<button style="background:'+c+'" data-c="'+i+'" aria-label="色'+(i+1)+'"></button>').join('');
+  $$('#meSw button').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;pref.color=c;store.set('color',c);setPres({c});act({t:'color',c})});
+  const saveName=()=>{const n=clean($('#meName').value);if(!n)return toast('ニックネームを入れてください');pref.name=n;store.set('name',n);$('#nameIn').value=n;setPres({n});toast('名前を変更しました')};
+  $('#meSave').onclick=saveName;$('#meName').addEventListener('keydown',e=>{if(e.key==='Enter')saveName()});
   $('#lCopy').onclick=()=>copy(location.origin+location.pathname+'#'+ROOM);
   $('#cwSend').onclick=async()=>{const w=[...new Set($('#cwIn').value.split(/[\n,、，]/).map(x=>clean(x,30)).filter(Boolean))].slice(0,100);if(!w.length)return toast('お題を入れてください');
     if(isHost()){H.sub[PID]=w;store.set('mywords',$('#cwIn').value);rebuildPool();bcast(snap())}else{await sendSealed('words',S.h,{rd:0,w})}
@@ -677,6 +688,7 @@ function buildLobby(){
   $('#s_wsrc').addEventListener('change',()=>{$('#wpBox').hidden=$('#s_wsrc').value!=='c'});
 }
 function renderLobby(){const show=S.ph==='lobby';$('#lobby').hidden=!show;if(!show)return;const host=isHost(),s=S.s;
+  const mine=meP();if(mine){if(document.activeElement!==$('#meName'))$('#meName').value=mine.n;$$('#meSw button').forEach(b=>{const c=+b.dataset.c;b.setAttribute('aria-pressed',c===mine.c);b.disabled=S.p.some(x=>x.id!==PID&&x.c===c)})}
   const ord=p=>p.w?99:p.s,used=seatsUsed();$('#lPlayers').innerHTML=S.p.slice().sort((a,b)=>ord(a)-ord(b)).map(p=>'<li><i style="background:'+COLORS[p.c%6]+'"></i><span style="flex:1">'+esc(p.n)+'</span>'+(p.w?'<span class="tag">観戦</span>':'')+(p.id===S.h?'<span class="tag">ホスト</span>':'')+(isGMpid(p.id)?'<span class="tag">GM</span>':'')+(p.id===PID?'<span class="tag">あなた</span>':'')+(p.off?'<span class="tag">再接続待ち</span>':'')+((p.id===PID||host)?(p.w?(used<6?'<button class="mini wt" data-id="'+esc(p.id)+'" data-on="0">プレイヤーにする</button>':''):'<button class="mini wt" data-id="'+esc(p.id)+'" data-on="1">観戦にする</button>'):'')+'</li>').join('')+(used<6?'<li style="opacity:.6"><i style="background:#ccc"></i>空席 '+(6-used)+'</li>':'');
   $$('#lPlayers .wt').forEach(b=>b.onclick=()=>act({t:'watch',id:b.dataset.id,on:b.dataset.on==='1'}));
   $$('#modes button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===s.m);b.disabled=!host});
