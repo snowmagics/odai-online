@@ -243,20 +243,14 @@ footer{color:var(--sub);font-size:14px;text-align:center;padding-bottom:30px}
 .oya{background:var(--red);color:#fff;border-radius:6px;padding:0 6px;font-size:13px}
 .hand{display:flex;flex-wrap:wrap;gap:6px}
 .hand.op{gap:3px}.hand.op .hcard{width:26px;height:40px}
-.hcard{--mc:#888;width:52px;height:80px;border-radius:6px;background:#fbf6ea;border:3px solid #b5452f;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;box-shadow:0 2px 3px rgba(0,0,0,.18);color:#fff;flex:none}
-.hcard::before{content:"";position:absolute;inset:3px;border-radius:3px;background:var(--mc);opacity:.88}
-.hcard>*{position:relative}
-.hcard b{font-size:17px;line-height:1.1;writing-mode:vertical-rl;letter-spacing:.05em}
-.hcard em{font-style:normal;font-size:10px;opacity:.9}
-.hcard small{font-size:10px;line-height:1.1;text-align:center;padding:0 2px}
-.hcard .ty{font-style:normal;font-size:10px;font-weight:800;border-radius:4px;padding:0 3px}
-.hcard .th{background:#ffd54a;color:#5a3d00}.hcard .tn{background:#fff;color:#333}.hcard .ts{background:#fff;color:#333}
-.hcard.rib-r::after,.hcard.rib-b::after,.hcard.rib-p::after{content:"";position:absolute;left:30%;width:40%;top:10%;bottom:40%;border-radius:2px;opacity:.9}
-.hcard.rib-r::after{background:#e53935}.hcard.rib-b::after{background:#1e5bd8}.hcard.rib-p::after{background:#e57373}
-.hcard.rib-r b,.hcard.rib-b b,.hcard.rib-p b{z-index:1}
-.hcard.back{background:#1d1718;border-color:#1d1718}.hcard.back::before{background:repeating-linear-gradient(45deg,#b5452f 0 4px,#8e2f1f 4px 8px);opacity:1}
-.hcard.sm{width:30px;height:46px;border-width:2px}.hcard.sm b{font-size:11px}.hcard.sm em,.hcard.sm small,.hcard.sm .ty{display:none}
+.hcard{width:60px;height:98px;border-radius:5px;overflow:hidden;position:relative;flex:none;display:block;background:#1d1718;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.hcard img{width:100%;height:100%;display:block;object-fit:cover;-webkit-user-drag:none;user-select:none}
+.hcard .mo{position:absolute;left:2px;bottom:2px;font-style:normal;font-size:10px;font-weight:800;line-height:1;background:rgba(0,0,0,.6);color:#fff;border-radius:3px;padding:2px 3px}
+.hcard.back{background:#1d1718;border:3px solid #1d1718}.hcard.back::before{content:"";position:absolute;inset:0;border-radius:2px;background:repeating-linear-gradient(45deg,#b5452f 0 4px,#8e2f1f 4px 8px)}
+.hand.op .hcard{width:26px;height:42px;border-width:2px}
+.hcard.sm{width:30px;height:49px;border-radius:3px}.hcard.sm .mo{display:none}
 .hcard.new{outline:3px solid #69c3ff;outline-offset:1px}
+@media(max-width:600px){.hcard{width:50px;height:82px}.hcard.sm{width:26px;height:43px}}
 .hcb,.fcb{border:0;background:none;padding:0;border-radius:8px}
 .hcb:disabled{cursor:default}.hcb.mt .hcard{box-shadow:0 0 0 3px var(--ylw)}.hcb.on .hcard{transform:translateY(-8px);box-shadow:0 0 0 3px var(--red)}
 .fcb{cursor:default}.fcb.pick{cursor:pointer}.fcb.pick .hcard{box-shadow:0 0 0 4px var(--ylw)}
@@ -822,7 +816,7 @@ function hfShuffle(){for(;;){const d=[...Array(48).keys()];for(let i=47;i>0;i--)
 const hf={
   name:"花札（こいこい）",roles:["先手","後手"],tok:["n1","n2"],mark:["先","後"],
   blurb:"同じ月の札を合わせて取り、役を作る。あがるか、こいこいで欲張るか。",
-  rules:"<p>こいこいを3か月（3回戦）遊びます。手札から1枚出し、場に同じ月の札があれば取ります。続けて山札から1枚めくり、合えばそれも取ります。役ができたら「あがる」か「こいこい」（続けてさらに点を狙う）を選びます。こいこいした相手からあがると点数は2倍。</p><ul><li>五光10・四光8・雨四光7・三光5</li><li>花見で一杯5・月見で一杯5・猪鹿蝶5・赤短5・青短5</li><li>タネ・タン：5枚で1点、以降1枚ごとに+1</li><li>カス：10枚で1点、以降1枚ごとに+1（菊に盃もカスに数えます）</li></ul><p>場に同じ月が2枚あるときは取る札を選びます（山札からめくったときは良い方を自動で取ります）。手札がなくなるまで誰もあがらなければ流局。3か月の合計点で勝負です。</p><p>※オンラインでは手札のデータも部屋に保存されます。友だち同士で楽しむ前提の作りです。</p>",
+  rules:"<p>こいこいを3か月（3回戦）遊びます。手札から1枚出し、場に同じ月の札があれば取ります。続けて山札から1枚めくり、合えばそれも取ります。役ができたら「あがる」か「こいこい」（続けてさらに点を狙う）を選びます。こいこいした相手からあがると点数は2倍。</p><ul><li>五光10・四光8・雨四光7・三光5</li><li>花見で一杯5・月見で一杯5・猪鹿蝶5・赤短5・青短5</li><li>タネ・タン：5枚で1点、以降1枚ごとに+1</li><li>カス：10枚で1点、以降1枚ごとに+1（菊に盃もカスに数えます）</li></ul><p>場に同じ月が2枚あるときは取る札を選びます（山札からめくったときは良い方を自動で取ります）。手札がなくなるまで誰もあがらなければ流局。3か月の合計点で勝負です。</p><p>札の絵：Louie Mantia の花札（Wikimedia Commons）を dotty-dev が色調整したもの（CC BY-SA 4.0）。</p><p>※オンラインでは手札のデータも部屋に保存されます。友だち同士で楽しむ前提の作りです。</p>",
   init(){return hf.deal({round:1,rounds:3,total:[0,0],oya:0})},
   deal(b){return{...hfShuffle(),cap:[[],[]],turn:b.oya,oya:b.oya,phase:"play",koi:[false,false],base:[0,0],round:b.round,rounds:b.rounds,total:b.total.slice(),win:null,res:null,lastDraw:null,log:`第${b.round}月 スタート（${hf.roles[b.oya]}が親）`}},
   score(s){return s.total},
@@ -859,8 +853,7 @@ const hf={
     if(s.phase==="end"){const r=s.res;return r.by==null?`第${s.round}月は流局`:`第${s.round}月：${!ctx.local&&ctx.mine(r.by)?"あなた":ctx.name(r.by)}が ${r.pts}点 であがり`}
     if(s.phase==="koi")return ctx.mine(s.turn)?(ctx.local?ctx.name(s.turn)+"：":"")+"役ができた！ あがる？ こいこい？":"相手が考えています…";
     return null},
-  card(id,cls=""){const{m,t,n}=HC(id);const rib=t==="短"?(n==="赤短"?" rib-r":n==="青短"?" rib-b":" rib-p"):"";
-    return`<span class="hcard${cls?" "+cls:""}${rib}" style="--mc:${HFC[m]}" title="${hfNm(id)}（${m+1}月・${HTY[t]}）"><b>${HFM[m]}</b><em>${m+1}月</em><i class="ty t${t==="光"?"h":t==="タ"?"n":t==="短"?"s":"k"}">${t==="カ"?"":HTY[t]}</i>${n&&t!=="短"?`<small>${n}</small>`:""}</span>`},
+  card(id,cls=""){const{m,t}=HC(id);return`<span class="hcard${cls?" "+cls:""}" title="${hfNm(id)}（${m+1}月・${HTY[t]}）"><img src="hanafuda/${String(id).padStart(2,"0")}.webp" alt="${hfNm(id)}" draggable="false"><i class="mo">${m+1}</i></span>`},
   back:'<span class="hcard back"></span>',
   sel:null,peek:null,
   view(el,ctx){const{s}=ctx;const v=ctx.viewer,can=ctx.canAct()&&s.phase==="play";

@@ -1,0 +1,5 @@
+花札の絵柄について
+Hanafuda card images: "Hanafuda-Louie-Recolor" by dotty-dev (https://github.com/dotty-dev/Hanafuda-Louie-Recolor),
+a recolor of the hanafuda deck by Louie Mantia (Wikimedia Commons).
+License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+Changes: resized and converted to WebP. File names are card numbers 00–47 (month × 4 + index).
