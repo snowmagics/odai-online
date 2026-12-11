@@ -49,12 +49,13 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .menu-h h2{font-size:28px;margin:0;line-height:1.2}
 .menu-h p{margin:0;color:var(--sub)}
 .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
-.gcard{display:flex;flex-direction:column;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:0;overflow:hidden;transition:transform .15s,border-color .15s}
+.gcard{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .15s,border-color .15s}
 .gcard:hover{transform:translateY(-3px);border-color:var(--cob)}
+.gpic{border:0;padding:0;background:none;display:block;width:100%}
 .gcard svg{display:block;width:100%;height:auto;background:light-dark(#e9edfb,#1f2440)}
 .gcard .in{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
-.gcard b{font-size:19px}.gcard span{color:var(--sub);font-size:14px;line-height:1.5}
-.gcard em{font-style:normal;margin-top:auto;padding-top:8px;font-weight:800;color:var(--cob)}
+.gcard b{font-size:19px}.gcard .in>span{color:var(--sub);font-size:14px;line-height:1.5;flex:1}
+.gbtns{display:flex;gap:8px;margin-top:10px}.gbtns .btn{flex:1;height:42px}.gbtns .btn.ghost{flex:0 0 auto;color:var(--ink);border-color:var(--line)}
 @media(prefers-reduced-motion:reduce){.gcard{transition:none}.gcard:hover{transform:none}}
 footer{color:var(--sub);font-size:14px;text-align:center;padding:10px 16px 34px}
 
@@ -70,18 +71,16 @@ footer{color:var(--sub);font-size:14px;text-align:center;padding:10px 16px 34px}
 .ticket .btn{height:38px;padding:0 12px;background:#15182b;color:#fff;font-size:14px}
 .tb .btn.ghost{height:40px;font-size:14px}
 .room{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:center;padding:18px max(4vw,12px) 40px}
-.seats{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;width:100%;align-items:center}
-.vs{font-family:"Dela Gothic One";color:var(--sub);font-size:18px}
-.seat{border:2px solid var(--line);border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:10px;position:relative;min-height:62px}
-.seat.r{flex-direction:row-reverse;text-align:right}
+.seatrow{width:100%;display:flex;justify-content:center}
+.seat{border:2px solid var(--line);background:var(--bg);border-radius:18px;padding:8px 14px;display:flex;align-items:center;gap:10px;position:relative;min-height:60px;width:min(100%,520px)}
 .seat.on{border-color:var(--cob);box-shadow:0 0 0 4px color-mix(in srgb,var(--cob) 20%,transparent)}
-.seat .tok{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:14px;font-weight:800}
-.seat .nm{overflow:hidden}.seat .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seat .nm small{color:var(--sub);font-size:13px;display:flex;align-items:center;gap:6px}.seat.r .nm small{justify-content:flex-end}
-.seat .sc{margin-inline-start:auto;font-size:24px;font-weight:800}.seat.r .sc{margin-inline-start:0;margin-inline-end:auto}
+.seat .tok{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:14px;font-weight:800}
+.seat .nm{overflow:hidden;flex:1}.seat .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .nm small{color:var(--sub);font-size:13px;display:flex;align-items:center;gap:6px}
+.seat .sc{font-size:24px;font-weight:800}
+.seat .turn{background:var(--cob);color:#fff;border-radius:8px;padding:2px 8px;font-weight:800;font-size:13px}
 .seat .take{height:34px;font-size:13px;padding:0 10px}
 .bubble{position:absolute;bottom:calc(100% - 4px);left:16px;background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:14px;font-weight:800;font-size:15px;white-space:nowrap;animation:pop .25s ease-out;z-index:2}
-.seat.r .bubble{left:auto;right:16px}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 @media(prefers-reduced-motion:reduce){.bubble{animation:none}}
 .status{margin:0;font-size:21px;font-weight:800;text-align:center;min-height:1.5em}
@@ -107,7 +106,50 @@ details p,details li{color:var(--sub);font-size:15px}
 .dlg p{margin:0 0 16px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:min(92vw,480px);font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
 .toast.show{opacity:1}
-@media(max-width:600px){.entry{grid-template-columns:minmax(0,1fr)}.tb h2{flex-basis:100%;order:-1}.status{font-size:18px}.seats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vs{display:none}}
+@media(max-width:600px){.entry{grid-template-columns:minmax(0,1fr)}.tb h2{flex-basis:100%;order:-1}.status{font-size:18px}}
+
+/* ルール */
+.stline{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;width:100%}
+.rbtn{height:38px;padding:0 14px;border-radius:19px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:14px;color:var(--ink)}
+.rbtn:hover{border-color:var(--cob)}
+.mhead{display:flex;align-items:center;gap:10px}.mhead h3{margin:0;font-size:22px;flex:1}
+.mtok{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;flex:none}
+.mx{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);font-size:22px;line-height:1;color:var(--ink)}
+.goal{display:flex;gap:10px;align-items:flex-start;background:var(--ylw);color:#15182b;border-radius:12px;padding:10px 12px;margin:14px 0 6px;font-weight:800}
+.goal b{background:#15182b;color:#fff;border-radius:6px;padding:1px 8px;font-size:13px;flex:none;margin-top:2px}
+.rbody p,.rbody li{font-size:15px;line-height:1.75;color:var(--ink)}.rbody ul{padding-left:1.2em}
+.mfoot{display:flex;justify-content:flex-end;margin-top:8px}
+.sheet .card{animation:mpop .2s ease-out}@keyframes mpop{from{transform:translateY(12px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sheet .card{animation:none}}
+
+/* 立体表示：木のテーブルに盤を置く */
+.table3d{width:100%;display:flex;justify-content:center;border-radius:26px;padding:14px 10px}
+.is3d .table3d{background:radial-gradient(ellipse at 50% 35%,#ffffff1f,transparent 60%),repeating-linear-gradient(92deg,#00000000 0 22px,#0000000d 22px 24px,#00000000 24px 61px),linear-gradient(180deg,#8a5b37,#6a4227 70%,#5b381f);padding:clamp(18px,4vw,34px) clamp(8px,3vw,26px) clamp(26px,5vw,44px);box-shadow:inset 0 2px 0 #ffffff33,inset 0 -10px 24px #0000004d,0 18px 30px -12px #0008}
+.is3d .table3d .board{perspective:1100px;perspective-origin:50% 0}
+.is3d .table3d[data-g=othello] .oth,.is3d .table3d[data-g=tictactoe] .ttt,.is3d .table3d[data-g=gomoku] .gom,.is3d .table3d[data-g=mancala] .man{transform:rotateX(26deg);transform-origin:50% 100%;box-shadow:0 10px 0 #0000004d,0 26px 26px #0000005e}
+.is3d .table3d[data-g=hex] .hexb,.is3d .table3d[data-g=dots] .dots,.is3d .table3d[data-g=hounds] .hh{transform:rotateX(24deg);transform-origin:50% 100%;filter:drop-shadow(0 12px 10px #00000066)}
+.is3d .table3d[data-g=dots] .dots,.is3d .table3d[data-g=hounds] .hh{box-shadow:0 8px 0 #0000003d}
+.is3d .table3d[data-g=backgammon] .bgb{transform:rotateX(20deg);transform-origin:50% 100%;filter:drop-shadow(0 14px 10px #00000070)}
+.is3d .table3d[data-g=connect4] .c4{transform:rotateX(8deg);transform-origin:50% 100%;box-shadow:0 10px 0 #1a3d93,0 26px 26px #00000066}
+.is3d .table3d[data-g=yacht] .dice{transform:rotateX(28deg);transform-origin:50% 100%}
+.is3d .table3d[data-g=hitblow] .slots{transform:rotateX(20deg);box-shadow:0 8px 0 #1e1716,0 18px 18px #0006}
+.is3d .table3d[data-g=hanafuda] .field{transform:rotateX(16deg);transform-origin:50% 100%;box-shadow:0 8px 0 #16301f,0 22px 22px #0006}
+.is3d .table3d[data-g=yacht] .ytab,.is3d .table3d[data-g=hitblow] .hbcols,.is3d .table3d[data-g=hanafuda] .side,.is3d .table3d[data-g=hanafuda] .hlog,.is3d .table3d[data-g=yacht] .sub,.is3d .table3d[data-g=hitblow] .sub{background:var(--bg);color:var(--ink);border-radius:14px}
+.is3d .table3d[data-g=yacht] .ytab{padding:4px;border-radius:14px;overflow:hidden}
+.is3d .table3d[data-g=hitblow] .hbcols{padding:10px}
+.is3d .table3d .hbf b,.is3d .table3d .bgc .sub,.is3d .table3d .hh+.sub,.is3d .table3d .hh~.sub{color:#fff}
+.is3d .table3d .sub{padding:2px 10px}
+.is3d .table3d .hlog{padding:6px 10px;margin:0}
+.is3d .table3d .hcb.on .hcard{transform:translateY(-14px)}
+.is3d .table3d .disc,.is3d .table3d .stone{box-shadow:0 4px 0 rgba(0,0,0,.45),0 6px 6px rgba(0,0,0,.25)}
+.is3d .table3d .die{box-shadow:0 6px 0 #c8b5ad,0 10px 10px #0005}
+.is3d .table3d .dbtn.held .die{transform:translateY(-10px);box-shadow:0 6px 0 var(--red),0 14px 12px #0005}
+.is3d .table3d .tc .mk{text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.is3d .table3d .hcard{box-shadow:0 3px 0 #0000004d,0 6px 8px #0005}
+.table3d .cell.last .disc,.table3d .stone.last{animation:place .35s ease-out}
+@keyframes place{from{transform:translateY(-26px) scale(1.25);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.table3d .cell.last .disc,.table3d .stone.last{animation:none}}
+@media(max-width:600px){.is3d .table3d[data-g=gomoku] .gom{transform:rotateX(14deg)}}
 
 /* ---- 盤まわり（共通） ---- */
 .tok.k1,.d1{background:radial-gradient(circle at 35% 30%,#5a5a5a,#111)}
@@ -299,13 +341,13 @@ footer{color:var(--sub);font-size:14px;text-align:center;padding-bottom:30px}
     </div>
   </div>
   <section class="room">
-    <div class="seats" id="seats"></div>
-    <p class="status" id="status" aria-live="polite"></p>
+    <div class="seatrow" id="seatTop"></div>
+    <div class="stline"><p class="status" id="status" aria-live="polite"></p><button class="rbtn" id="rulesBtn" aria-haspopup="dialog">？ ルール</button></div>
     <p class="note" id="note"></p>
-    <div class="board" id="board"></div>
+    <div class="table3d" id="table"><div class="board" id="board"></div></div>
+    <div class="seatrow" id="seatBot"></div>
     <div class="stamps" id="stamps" hidden></div>
     <div class="tools" id="tools"></div>
-    <details><summary>ルール</summary><div id="rtext"></div></details>
   </section>
 </div>
 
@@ -887,6 +929,8 @@ const hf={
 };
 
 const GAMES={othello:oth,connect4:c4,tictactoe:ttt,gomoku,hex,dots,mancala:man,hounds:hh,hitblow:hb,yacht,backgammon:bg,hanafuda:hf};
+const GOAL={othello:"最後に、自分の色の石を相手より多くする",connect4:"自分のコマを縦・横・斜めのどれかに4つ並べる",tictactoe:"自分の印（○か×）を縦・横・斜めに3つ並べる",gomoku:"自分の石を縦・横・斜めに5つ並べる",hex:"自分の色の、向かい合う2辺を石の道でつなぐ",dots:"線で四角を閉じて、箱を相手より多く取る",mancala:"自分のゴールに、相手より多くの石を集める",hounds:"猟犬は兎を動けなくする。兎は猟犬の包囲をすり抜ける",hitblow:"相手が隠した4色の並びを、相手より先に当てる",yacht:"サイコロで役を作り、12ラウンドの合計点を相手より高くする",backgammon:"自分のコマ15個を、相手より先にすべて盤の外へ上げる",hanafuda:"同じ月の札を取って役を作り、3か月の合計点を相手より多くする"};
+for(const k in GOAL)GAMES[k].goal=GOAL[k];
 const ART={
   othello:`<rect width="200" height="120" fill="#1f7a4d"/>${[...Array(7)].map((_,i)=>`<line x1="${40+i*17.5}" y1="0" x2="${40+i*17.5}" y2="120" stroke="#0f4f30" stroke-width="2"/>`).join("")}${[[92,52,1],[110,52,2],[92,70,2],[110,70,1],[128,70,1],[74,34,2]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="7.5" fill="${c===1?"#1b1b1b":"#f4f4f4"}"/>`).join("")}`,
   connect4:`<rect x="38" y="14" width="124" height="96" rx="10" fill="#2456c9"/>${[...Array(28)].map((_,i)=>{const c=i%7,r=Math.floor(i/7);const v=[0,0,0,0,0,0,0, 0,0,0,2,0,0,0, 0,0,1,1,0,0,0, 0,2,1,2,1,0,0][i];return`<circle cx="${52+c*16}" cy="${30+r*22}" r="6.5" fill="${v===1?"#e23b2e":v===2?"#ffcd3a":"var(--bg)"}"/>`}).join("")}`,
@@ -921,7 +965,7 @@ function tx(mut){return new Promise((res,rej)=>{if(!cur)return res(false);let ch
 const nameIn=$("#name");nameIn.value=ls.get("fo-name","");
 nameIn.addEventListener("input",()=>ls.set("fo-name",clean(nameIn.value)));
 const myName=()=>clean(nameIn.value)||"ななし";
-$("#menu").innerHTML=Object.entries(GAMES).map(([k,g])=>`<button class="gcard" data-new="${k}"><svg viewBox="0 0 200 120" aria-hidden="true">${ART[k]}</svg><span class="in"><b>${g.name}</b><span>${g.blurb}</span><em>この部屋を作る →</em></span></button>`).join("");
+$("#menu").innerHTML=Object.entries(GAMES).map(([k,g])=>`<div class="gcard"><button class="gpic" data-new="${k}" aria-label="${g.name}の部屋を作る"><svg viewBox="0 0 200 120" aria-hidden="true">${ART[k]}</svg></button><div class="in"><b>${g.name}</b><span>${g.blurb}</span><div class="gbtns"><button class="btn" data-new="${k}">部屋を作る</button><button class="btn ghost" data-rules="${k}">ルール</button></div></div></div>`).join("");
 FB.ready.then(ok=>{$("#netdot").className="dot "+(ok?"on":"bad");$("#net").textContent=ok?"つながりました。ゲームを選ぶか、部屋番号で入ってください。":"サーバーにつながりません。通信環境を確かめて再読み込みしてください。";route()});
 
 async function createRoom(gk){if(!await FB.ready){toast("サーバーにつながっていません");return}
@@ -936,7 +980,7 @@ async function createRoom(gk){if(!await FB.ready){toast("サーバーにつな�
 let cur=null;
 function show(v){$("#home").hidden=v!=="home";$("#room").hidden=v!=="room";window.scrollTo(0,0)}
 function leaveListeners(){if(!cur)return;for(const f of cur.offs)try{f()}catch(e){}if(cur.onMe){cur.onMe.onDisconnect().cancel().catch(()=>{});cur.onMe.remove().catch(()=>{})}cur=null;bg.sel=null;hf.sel=null;hf.peek=null;hh.sel=null;closeSheet()}
-async function openRoom(code){leaveListeners();show("room");$("#rcode").textContent=code;$("#rg").textContent="部屋に入っています…";$("#seats").innerHTML="";$("#board").innerHTML="";$("#status").textContent="";$("#note").textContent="";$("#tools").innerHTML="";$("#stamps").hidden=true;
+async function openRoom(code){leaveListeners();show("room");$("#rcode").textContent=code;$("#rg").textContent="部屋に入っています…";$("#seatTop").innerHTML="";$("#seatBot").innerHTML="";$("#board").innerHTML="";$("#status").textContent="";$("#note").textContent="";$("#tools").innerHTML="";$("#stamps").hidden=true;
   if(!await FB.ready){$("#status").textContent="サーバーにつながりません";return}
   const ref=roomRef(code),c={code,ref,d:null,online:new Set(),fx:{},offs:[],tried:false};cur=c;
   const onMe=ref.child("on/"+ME);c.onMe=onMe;
@@ -961,12 +1005,14 @@ function ctxFor(c){const d=c.d,G=GAMES[d.game];
 function act(mv,seat){if(!cur||seat<0)return;const gk=cur.d.game;
   tx(d=>{if(d.game!==gk||d.p[seat]!==ME)return;const ns=GAMES[gk].play(d.s,seat,mv);if(!ns)return;d.s=ns;return d})}
 
-function drawSeats(){const c=cur;if(!c||!c.d)return;const d=c.d,G=GAMES[d.game],s=d.s,seated=d.p.includes(ME),ready=!!(d.p[0]&&d.p[1]);
-  $("#seats").innerHTML=[0,1].map(i=>{const uid=d.p[i],on=uid&&c.online.has(uid),sc=G.score?G.score(s)[i]:"";
-    const who=!uid?"空席":uid===ME?"あなた":on?"オンライン":"オフライン";
-    const take=!seated&&uid&&!on?`<button class="btn ghost take" data-take="${i}">この席に座る</button>`:"";
-    const bt=uid&&c.bub&&Date.now()-(c.bub[uid]||0)<2600&&c.fx[uid]?`<span class="bubble">${esc(c.fx[uid].t)}</span>`:"";
-    return`<div class="seat${i?" r":""}${s.win==null&&ready&&s.turn===i?" on":""}" data-seat="${i}"><span class="tok ${G.tok[i]}">${G.mark?G.mark[i]:""}</span><div class="nm"><b>${uid?esc(d.n[i]||"ななし"):"―"}</b><small><span class="dot${!uid?"":on||uid===ME?" on":""}"></span>${G.roles[i]}・${who}</small></div>${take}${sc!==""?`<span class="sc">${sc}</span>`:""}${bt}</div>`+(i===0?'<span class="vs">VS</span>':"")}).join("")}
+function seatHTML(i){const c=cur,d=c.d,G=GAMES[d.game],s=d.s,seated=d.p.includes(ME),ready=!!(d.p[0]&&d.p[1]);
+  const uid=d.p[i],on=uid&&c.online.has(uid),sc=G.score?G.score(s)[i]:"";
+  const who=!uid?"空席":uid===ME?"あなた":on?"オンライン":"オフライン";
+  const take=!seated&&uid&&!on?`<button class="btn ghost take" data-take="${i}">この席に座る</button>`:"";
+  const bt=uid&&c.bub&&Date.now()-(c.bub[uid]||0)<2600&&c.fx[uid]?`<span class="bubble">${esc(c.fx[uid].t)}</span>`:"";
+  return`<div class="seat${s.win==null&&ready&&s.turn===i?" on":""}${uid===ME?" me":""}" data-seat="${i}"><span class="tok ${G.tok[i]}">${G.mark?G.mark[i]:""}</span><div class="nm"><b>${uid?esc(d.n[i]||"ななし"):"―"}</b><small><span class="dot${!uid?"":on||uid===ME?" on":""}"></span>${G.roles[i]}・${who}</small></div>${take}${sc!==""?`<span class="sc">${sc}</span>`:""}${s.win==null&&ready&&s.turn===i?'<span class="turn">番</span>':""}${bt}</div>`}
+function drawSeats(){const c=cur;if(!c||!c.d)return;const v=c.d.p.indexOf(ME),me=v<0?0:v;
+  $("#seatTop").innerHTML=seatHTML(1-me);$("#seatBot").innerHTML=seatHTML(me)}
 function draw(){const c=cur;if(!c||!c.d)return;const d=c.d,G=GAMES[d.game],s=d.s,ctx=ctxFor(c),seated=d.p.includes(ME);
   $("#rg").textContent=G.name;document.title=G.name+"｜ふたり盤 オンライン";
   drawSeats();
@@ -986,9 +1032,19 @@ function draw(){const c=cur;if(!c||!c.d)return;const d=c.d,G=GAMES[d.game],s=d.s
   $("#stamps").hidden=!seated;
   const tools=[];if(seated&&s.win!=null)tools.push('<button class="btn" data-again>もう一度（先攻・後攻を交代）</button>');
   if(seated)tools.push('<button class="btn ghost" data-change>ゲームを変える</button>');
+  tools.push(`<button class="btn ghost" data-3d>立体表示：${is3d?"ON":"OFF"}</button>`);
   if(!seated&&d.p[1])tools.push('<span class="note">観戦中です</span>');
   $("#tools").innerHTML=tools.join("");
-  $("#rtext").innerHTML=G.rules}
+  document.body.classList.toggle("is3d",is3d);$("#table").dataset.g=d.game}
+
+/* 立体表示 */
+let is3d=ls.get("fo-3d","1")!=="0";
+const TILT={othello:1,tictactoe:1,gomoku:1,hex:1,dots:1,mancala:1,hounds:1,backgammon:1,connect4:1,yacht:1,hitblow:1,hanafuda:1};
+/* ルール */
+let lastFocus=null;
+function openRules(k){const G=GAMES[k];if(!G)return;lastFocus=document.activeElement;
+  openSheet(`<div class="mhead"><span class="mtok tok ${G.tok[0]}">${G.mark?G.mark[0]:""}</span><h3>${G.name}のルール</h3><button class="mx" data-close aria-label="閉じる">×</button></div><p class="goal"><b>目的</b><span>${G.goal}</span></p><div class="rbody">${G.rules}</div><div class="mfoot"><button class="btn" data-close>わかった</button></div>`);
+  $("#sheetIn").querySelector(".mfoot .btn").focus()}
 
 /* スタンプ */
 const STAMPS=["よろしく！","ナイス！","うまい！","うーん…","待って！","もう一回！","ありがとう"];
@@ -999,18 +1055,19 @@ function bubble(uid){if(!cur)return;const c=cur;c.bub=c.bub||{};c.bub[uid]=Date.
 
 /* シート（ゲーム変更・確認） */
 function openSheet(html){$("#sheetIn").innerHTML=html;$("#sheet").hidden=false}
-function closeSheet(){$("#sheet").hidden=true;$("#sheetIn").innerHTML=""}
+function closeSheet(){if($("#sheet").hidden)return;$("#sheet").hidden=true;$("#sheetIn").innerHTML="";if(lastFocus&&lastFocus.focus){lastFocus.focus();lastFocus=null}}
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.closest("[data-close]"))closeSheet()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet()});
 function askSheet(msg,ok){return new Promise(res=>{openSheet(`<div class="dlg"><p>${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-no>やめる</button><button class="btn" data-ok>${esc(ok)}</button></div></div>`);
   $("#sheetIn").onclick=e=>{if(e.target.closest("[data-ok]")){closeSheet();res(true)}else if(e.target.closest("[data-no]")){closeSheet();res(false)}}})}
 $("#tools").addEventListener("click",async e=>{if(!cur||!cur.d)return;
+  if(e.target.closest("[data-3d]")){is3d=!is3d;ls.set("fo-3d",is3d?"1":"0");draw();return}
   if(e.target.closest("[data-again]"))tx(d=>{if(!d.p.includes(ME)||d.s.win==null)return;return{...d,p:[d.p[1],d.p[0]],n:[d.n[1],d.n[0]],s:GAMES[d.game].init()}});
   if(e.target.closest("[data-change]")){openSheet(`<h3>どのゲームにする？</h3><div class="pick">${Object.entries(GAMES).map(([k,g])=>`<button data-g="${k}" class="${k===cur.d.game?"cur":""}"><svg viewBox="0 0 200 120" aria-hidden="true">${ART[k]}</svg>${g.name}</button>`).join("")}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" data-close>閉じる</button></div>`);
     $("#sheetIn").onclick=async ev=>{const b=ev.target.closest("[data-g]");if(!b)return;const gk=b.dataset.g;closeSheet();
       if(cur.d.s.win==null&&cur.d.p[1]&&!await askSheet("対局の途中です。いまの勝負をやめて「"+GAMES[gk].name+"」にしますか？","変える"))return;
       tx(d=>{if(!d.p.includes(ME))return;return{...d,game:gk,s:GAMES[gk].init()}}).then(ok=>{if(ok)toast(GAMES[gk].name+"に変えました")})}}});
-$("#seats").addEventListener("click",e=>{const b=e.target.closest("[data-take]");if(!b||!cur)return;const i=+b.dataset.take;
+$("#room").addEventListener("click",e=>{if(e.target.closest("#rulesBtn")){if(cur&&cur.d)openRules(cur.d.game);return}const b=e.target.closest("[data-take]");if(!b||!cur)return;const i=+b.dataset.take;
   tx(d=>{if(d.p.includes(ME)||!d.p[i]||cur.online.has(d.p[i]))return;d.p[i]=ME;d.n[i]=myName();return d}).then(ok=>{if(ok)toast("席に座りました")})});
 $("#leave").addEventListener("click",async()=>{if(!cur)return;const d=cur.d;
   if(d&&d.p.includes(ME)&&d.p[0]&&d.p[1]&&d.s.win==null&&!await askSheet("対局の途中です。部屋を出ますか？（あなたの席は空きます）","出る"))return;
@@ -1022,7 +1079,7 @@ $("#copy").addEventListener("click",copyLink);
 /* ルーティング */
 function route(){const m=/^#([A-Z0-9]{5})$/.exec(location.hash.toUpperCase());if(m){if(!cur||cur.code!==m[1])openRoom(m[1])}else if(cur)goHome()}
 window.addEventListener("hashchange",route);
-$("#menu").addEventListener("click",e=>{const b=e.target.closest("[data-new]");if(b)createRoom(b.dataset.new)});
+$("#menu").addEventListener("click",e=>{const r=e.target.closest("[data-rules]");if(r){openRules(r.dataset.rules);return}const b=e.target.closest("[data-new]");if(b)createRoom(b.dataset.new)});
 $("#join").addEventListener("submit",e=>{e.preventDefault();const c=$("#code").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length!==5){toast("部屋番号は5文字です");return}location.hash=c});
 if(/^#[A-Za-z0-9]{5}$/.test(location.hash)){$("#rcode").textContent=location.hash.slice(1).toUpperCase();show("room");$("#rg").textContent="接続しています…"}
 }
