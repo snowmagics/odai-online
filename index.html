@@ -67,11 +67,12 @@ textarea.t{min-height:92px;resize:vertical}
     <input id="nameIn" class="t" maxlength="12" placeholder="なまえ" autocomplete="off">
     <span class="lab">席の色</span>
     <div class="sw" id="swatch"></div>
-    <div style="margin-top:18px"><button class="b gold" id="bCreate" style="width:100%">部屋を作る（ホスト）</button></div>
+    <label class="ck" style="margin-top:10px"><input type="checkbox" id="watchIn">観戦で入る（席に座らず、全員のお題を見る）</label>
+    <div style="margin-top:12px"><button class="b gold" id="bCreate" style="width:100%">部屋を作る（ホスト）</button></div>
     <div class="or">コードで参加</div>
     <div class="row"><input id="codeIn" class="t" maxlength="6" placeholder="K7QF2M" autocomplete="off"><button class="b" id="bJoin">参加</button></div>
     <p id="netState">通信を準備しています…</p>
-    <p class="note">通話はDiscordやLINEなど、いつもの通話アプリを使ってください。<span style="float:right;opacity:.6">v9</span></p>
+    <p class="note">通話はDiscordやLINEなど、いつもの通話アプリを使ってください。<span style="float:right;opacity:.6">v10</span></p>
   </div>
 </div>
 
@@ -182,6 +183,7 @@ textarea.t{min-height:92px;resize:vertical}
 .lp{list-style:none;margin:12px 0 4px;padding:0;display:grid;gap:6px}
 .lp li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:var(--cream2)}
 .lp i{width:18px;height:18px;border-radius:50%;flex:none}
+.lp .mini{background:var(--ink);color:var(--cream);min-height:30px}
 .lp .tag{font-size:11px;padding:1px 7px;border-radius:6px;background:var(--ink);color:var(--cream)}
 .sec{margin-top:16px;padding-top:12px;border-top:1.5px dashed var(--line)}
 .sec h3{margin:0 0 8px;font-size:14px}
@@ -444,13 +446,16 @@ const isGMpid=id=>!!S&&S.s.m==='gm'&&S.s.gm===id;
 const amGM=()=>isGMpid(PID);
 const wolfish=()=>!!S&&(S.s.m==='wolf'||(S.s.m==='gm'&&S.s.gst==='w'));
 const priv=id=>!!S&&(S.h===id||isGMpid(id));
-const holders=()=>S?S.p.filter(p=>!p.sp&&!isGMpid(p.id)):[];
+const holders=()=>S?S.p.filter(p=>!p.sp&&!p.w&&!isGMpid(p.id)):[];
+const mySeat=()=>{const m=meP();return m&&m.s>=0?m.s:0};
+const seatsUsed=()=>S.p.filter(x=>!x.w).length;
+const freeSeat=()=>[0,1,2,3,4,5].find(i=>!S.p.some(x=>!x.w&&x.s===i));
 const seatChar=id=>{const p=S.p.find(x=>x.id===id);return p?String(p.s):''};
-function canSee(v,t){if(!v)return false;if(isGMpid(v.id)||v.sp)return true;return wolfish()?v.id===t:v.id!==t}
+function canSee(v,t){if(!v)return false;if(isGMpid(v.id)||v.sp||v.w)return true;return wolfish()?v.id===t:v.id!==t}
 const pname=id=>{const p=S&&S.p.find(x=>x.id===id);return p?p.n:'だれか'};
 const nameBySeat=c=>{if(c==='c')return'中央';const p=S.p.find(x=>String(x.s)===c);return p?p.n:'空席'};
 
-function newState(){const s={...DEF,gm:PID};return{v:1,h:PID,ph:'lobby',rd:0,s,p:[{id:PID,n:clean(pref.name)||'ホスト',c:pref.color,s:0,sp:false}],ck:[],cv:{},g:'c'.repeat(s.gn),lg:[],tm:null,pc:{},dk:0,now:Date.now()}}
+function newState(){const s={...DEF,gm:PID};return{v:1,h:PID,ph:'lobby',rd:0,s,p:[pref.watch?{id:PID,n:clean(pref.name)||'ホスト',c:pref.color,s:-1,sp:false,w:true}:{id:PID,n:clean(pref.name)||'ホスト',c:pref.color,s:0,sp:false}],ck:[],cv:{},g:'c'.repeat(s.gn),lg:[],tm:null,pc:{},dk:0,now:Date.now()}}
 function bcast(prev){if(!isHost())return;S.v++;S.now=Date.now();while(JSON.stringify(S).length>3800&&S.lg.length)S.lg.shift();H.lastBc=Date.now();emit('st',S);afterState(prev)}
 const snap=()=>S?{rd:S.rd,ph:S.ph,ck:S.ck.slice(),tm:S.tm,n:S.p.length}:null;
 function act(a){if(!S)return;if(isHost())applyAct(PID,a);else emit('act',a)}
@@ -500,7 +505,7 @@ function hostPeers(){if(!isHost())return;const now=Date.now(),present=new Map();
   for(const p of peersList()){const pr=p.presence;if(p.kind!=='agent'&&pr&&typeof pr.pid==='string')present.set(pr.pid,pr)}
   let ch=false;
   for(const [pid,pr] of present){H.lastSeen[pid]=now;let pl=S.p.find(x=>x.id===pid);
-    if(!pl){if(S.p.length>=6)continue;if(S.ph!=='lobby'&&!S.s.mj)continue;const seat=[0,1,2,3,4,5].find(i=>!S.p.some(x=>x.s===i));let c=(pr.c|0)%6;if(S.p.some(x=>x.c===c))c=[0,1,2,3,4,5].find(i=>!S.p.some(x=>x.c===i))??c;pl={id:pid,n:clean(pr.n)||'ゲスト',c,s:seat,sp:S.ph!=='lobby'};S.p.push(pl);ch=true}
+    if(!pl){let w=!!pr.watch;if(!w&&seatsUsed()>=6)w=true;if(!w&&S.ph!=='lobby'&&!S.s.mj)w=true;if(w&&S.p.filter(x=>x.w).length>=10)continue;const seat=w?-1:freeSeat();let c=(pr.c|0)%6;if(S.p.some(x=>x.c===c))c=[0,1,2,3,4,5].find(i=>!S.p.some(x=>x.c===i))??c;pl={id:pid,n:clean(pr.n)||'ゲスト',c,s:seat,sp:!w&&S.ph!=='lobby'};if(w)pl.w=true;S.p.push(pl);ch=true}
     else{const n=clean(pr.n)||pl.n;if(n!==pl.n){pl.n=n;ch=true}}}
   for(const pl of S.p){const on=present.has(pl.id)||pl.id===PID;if(!!pl.off===on){pl.off=!on;ch=true}}
   if(ch)bcast(snap())}
@@ -528,13 +533,14 @@ function applyAct(pid,a){if(!S||!a||typeof a!=='object'||!pid)return;const pl=S.
   case'deal':{if(pid!==S.h||S.s.m==='gm')return;hostDeal();return}
   case'gmdeal':{if(!isGMpid(pid)||!(a.rd>S.rd))return;S.rd=a.rd;S.ph='play';S.ck=[];S.cv={};S.tm=null;S.p.forEach(p=>p.sp=false);break}
   case'redeal':{if(!isGMpid(pid)||!S.p.some(p=>p.id===a.id))return;S.cv[a.id]=(S.cv[a.id]||0)+1;S.ck=S.ck.filter(x=>x!==a.id);break}
-  case'gem':case'take':{const gp=S.s.gp;if(!pl&&!P)return;if(gp==='h'&&!P)return;let i=a.i|0,to=a.to;
+  case'gem':case'take':{const gp=S.s.gp;if((!pl||pl.w)&&!P)return;if(gp==='h'&&!P)return;let i=a.i|0,to=a.to;
     if(a.t==='take'){i=S.g.indexOf('c');to=seatChar(pid);if(i<0||!to)return}
     if(i<0||i>=S.g.length)return;if(!(to==='c'||S.p.some(p=>String(p.s)===to)))return;const from=S.g[i];if(from===to)return;
     if(gp==='o'&&!P&&!(from==='c'||from===seatChar(pid)))return;
     H.undoG=S.g;S.g=S.g.slice(0,i)+to+S.g.slice(i+1);S.lg.push([pl?pl.s:-1,from,to]);if(S.lg.length>5)S.lg.shift();break}
   case'undo':{if(pid!==S.h||!H.undoG)return;S.g=H.undoG;H.undoG=null;S.lg.push(['u']);if(S.lg.length>5)S.lg.shift();break}
-  case'peek':{if(!S.s.pk||S.ph!=='play'||wolfish()||!pl||pl.sp||isGMpid(pid)||S.ck.includes(pid))return;S.ck.push(pid);break}
+  case'watch':{if(S.ph!=='lobby'||(pid!==a.id&&pid!==S.h))return;const t=S.p.find(x=>x.id===a.id);if(!t)return;if(a.on&&!t.w){S.g=S.g.split('').map(c=>c===String(t.s)?'c':c).join('');t.w=true;t.s=-1}else if(!a.on&&t.w){if(seatsUsed()>=6)return;t.w=false;t.s=freeSeat()}else return;break}
+  case'peek':{if(!S.s.pk||S.ph!=='play'||wolfish()||!pl||pl.sp||pl.w||isGMpid(pid)||S.ck.includes(pid))return;S.ck.push(pid);break}
   case'reveal':{if(S.ph!=='play'||!(S.s.rp==='a'||P))return;S.ph='revealed';if(S.tm&&!S.tm.pr)S.tm.pr=Math.max(0,S.tm.e-Date.now());break}
   case'again':{if(pid!==S.h)return;if(!a.keep)S.g='c'.repeat(S.s.gn);if(S.s.m==='gm'){S.ph='lobby';break}hostDeal();return}
   case'lobby':{if(pid!==S.h)return;S.ph='lobby';S.tm=null;break}
@@ -612,7 +618,7 @@ async function dispatch(msg){try{switch(msg.topic){
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=A[R(A.length)];return s}
 async function enterRoom(code,create){
   const name=clean($('#nameIn').value);if(!name){$('#nameIn').focus();return toast('ニックネームを入れてください')}
-  pref.name=name;store.set('name',name);store.set('color',pref.color);
+  pref.name=name;pref.watch=$('#watchIn').checked;store.set('name',name);store.set('color',pref.color);
   code=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6)return toast('6文字のコードを入れてください');
   $('#bCreate').disabled=$('#bJoin').disabled=true;
   try{
@@ -623,7 +629,7 @@ async function enterRoom(code,create){
     ROOM=code;NET.myPres={};
     if(NET.nr){NET.unsubs=TOPICS.map(t=>NET.nr.on(t,dispatch,()=>{}));NET.unsubs.push(NET.nr.onPeers(onPeersChange,()=>{}));NET.unsubs.push(NET.nr.onConnection(c=>{$('#conn').classList.toggle('on',c)},()=>{}))}
     else $('#conn').classList.add('on');
-    setPres({pid:PID,n:name,c:pref.color,pub:CR.pub,cur:null,hold:null});
+    setPres({pid:PID,n:name,c:pref.color,pub:CR.pub,cur:null,hold:null,watch:!!pref.watch});
     $('#top').hidden=true;$('#hud').hidden=false;$('#codeTxt').textContent=code;$('#lCode').textContent=code;
     if(create){S=newState();H.sub={};H.usedC.clear();H.usedP.clear();hostWords();bcast(null);if(NET.solo)$('#banner').hidden=false,$('#banner').textContent='ひとり動作確認モード：通信の設定がまだなので、ほかの人は入れません。'}
     else{S=null;renderAll();const b=$('#banner');b.hidden=false;b.innerHTML='<span id="waitNote">部屋を探しています…</span>';emit('hello',{rd:-1});
@@ -640,9 +646,9 @@ function gemCount(c){let n=0;for(const x of S.g)if(x===c)n++;return n}
 let bannerHide='';setInterval(()=>{G.gemReady=!!S},1500);
 function renderAll(){if(!S){$('#plist').innerHTML='';$('#lobby').hidden=$('#gm').hidden=$('#result').hidden=true;syncScene();return}
   const me=meP();
-  $('#plist').innerHTML=S.p.slice().sort((a,b)=>a.s-b.s).map(p=>{const tags=[p.id===PID?'あなた':'',p.id===S.h?'ホスト':'',isGMpid(p.id)?'GM':'',p.sp?'観戦':'',p.off?'再接続待ち':'',S.ck.includes(p.id)?'確認済み':''].filter(Boolean).map(t=>'<span class="tag">'+t+'</span>').join('');return'<span class="pl'+(p.off?' off':'')+'"><i style="background:'+COLORS[p.c%6]+'"></i>'+esc(p.n)+' <span class="g">◆'+gemCount(String(p.s))+'</span>'+tags+'</span>'}).join('')+'<span class="pl"><i style="background:#c9a24a"></i>中央 <span class="g">◆'+gemCount('c')+'</span></span>';
+  const ord=p=>p.w?99:p.s;$('#plist').innerHTML=S.p.slice().sort((a,b)=>ord(a)-ord(b)).map(p=>{const tags=[p.id===PID?'あなた':'',p.id===S.h?'ホスト':'',isGMpid(p.id)?'GM':'',p.sp||p.w?'観戦':'',p.off?'再接続待ち':'',S.ck.includes(p.id)?'確認済み':''].filter(Boolean).map(t=>'<span class="tag">'+t+'</span>').join('');return'<span class="pl'+(p.off?' off':'')+'"><i style="background:'+COLORS[p.c%6]+'"></i>'+esc(p.n)+(p.w?' ':' <span class="g">◆'+gemCount(String(p.s))+'</span>')+tags+'</span>'}).join('')+'<span class="pl"><i style="background:#c9a24a"></i>中央 <span class="g">◆'+gemCount('c')+'</span></span>';
   const play=S.ph==='play';
-  $('#bPeek').hidden=!(play&&S.s.pk&&!wolfish()&&me&&!me.sp&&!amGM()&&!S.ck.includes(PID));
+  $('#bPeek').hidden=!(play&&S.s.pk&&!wolfish()&&me&&!me.sp&&!me.w&&!amGM()&&!S.ck.includes(PID));
   $('#bReveal').hidden=!(play&&(S.s.rp==='a'||priv(PID)));
   $('#bTimer').hidden=!(S.s.tp==='a'||priv(PID))&&!S.tm;
   $('#bNum').hidden=!(S.s.m==='rand'||S.s.m==='range'||S.s.m==='gm');
@@ -650,7 +656,7 @@ function renderAll(){if(!S){$('#plist').innerHTML='';$('#lobby').hidden=$('#gm')
   $('#undoB').hidden=!(isHost()&&H.undoG&&S.ph!=='lobby');
   $('#log').innerHTML=S.lg.slice(-4).map(l=>l[0]==='u'?'<div>ホストが直前の操作を戻しました</div>':'<div>'+esc(l[0]>=0?nameBySeat(String(l[0])):'?')+'：'+esc(nameBySeat(l[1]))+' → '+esc(nameBySeat(l[2]))+'</div>').join('');
   const b=$('#banner');
-  if(!NET.solo&&S){const msgs=[];if(!me)msgs.push(S.p.length>=6?'満席のため観戦しています。':'ゲーム中のため観戦しています。次のラウンドから参加できます。');else if(me.sp&&play)msgs.push('観戦中：次のラウンドから参加します。');if(amGM()&&play)msgs.push('あなたはGMです。全員のお題が見えています。');if(play&&!wolfish()&&me&&!me.sp&&!amGM())msgs.push('自分のカード（手前の裏向き）以外はすべて見えています。');if(play&&wolfish()&&me&&!me.sp&&!amGM())msgs.push('机の上の表向きカードがあなたのお題です。');const bt=msgs.join(' ');b.textContent=bt;b.hidden=!bt||bt===bannerHide}
+  if(!NET.solo&&S){const msgs=[];if(!me)msgs.push(S.p.length>=6?'満席のため観戦しています。':'ゲーム中のため観戦しています。次のラウンドから参加できます。');else if(me.w)msgs.push(play?'観戦中：全員のお題が見えています。':'観戦で参加しています。');else if(me.sp&&play)msgs.push('観戦中：次のラウンドから参加します。');if(amGM()&&play)msgs.push('あなたはGMです。全員のお題が見えています。');if(play&&!wolfish()&&me&&!me.sp&&!me.w&&!amGM())msgs.push('自分のカード（手前の裏向き）以外はすべて見えています。');if(play&&wolfish()&&me&&!me.sp&&!me.w&&!amGM())msgs.push('机の上の表向きカードがあなたのお題です。');const bt=msgs.join(' ');b.textContent=bt;b.hidden=!bt||bt===bannerHide}
   renderLobby();renderGM();renderResult();renderTimer();syncScene()}
 
 const SKEYS=['rk','rmin','rmax','rdg','uq','bd','neg','dec','hint','diff','cw','wn','wsrc','gst','gp','gn','rp','pk','mj','tp','ta','call','gm'];
@@ -671,7 +677,8 @@ function buildLobby(){
   $('#s_wsrc').addEventListener('change',()=>{$('#wpBox').hidden=$('#s_wsrc').value!=='c'});
 }
 function renderLobby(){const show=S.ph==='lobby';$('#lobby').hidden=!show;if(!show)return;const host=isHost(),s=S.s;
-  $('#lPlayers').innerHTML=S.p.slice().sort((a,b)=>a.s-b.s).map(p=>'<li><i style="background:'+COLORS[p.c%6]+'"></i><span style="flex:1">'+esc(p.n)+'</span>'+(p.id===S.h?'<span class="tag">ホスト</span>':'')+(isGMpid(p.id)?'<span class="tag">GM</span>':'')+(p.id===PID?'<span class="tag">あなた</span>':'')+(p.off?'<span class="tag">再接続待ち</span>':'')+'</li>').join('')+(S.p.length<6?'<li style="opacity:.6"><i style="background:#ccc"></i>空席 '+(6-S.p.length)+'</li>':'');
+  const ord=p=>p.w?99:p.s,used=seatsUsed();$('#lPlayers').innerHTML=S.p.slice().sort((a,b)=>ord(a)-ord(b)).map(p=>'<li><i style="background:'+COLORS[p.c%6]+'"></i><span style="flex:1">'+esc(p.n)+'</span>'+(p.w?'<span class="tag">観戦</span>':'')+(p.id===S.h?'<span class="tag">ホスト</span>':'')+(isGMpid(p.id)?'<span class="tag">GM</span>':'')+(p.id===PID?'<span class="tag">あなた</span>':'')+(p.off?'<span class="tag">再接続待ち</span>':'')+((p.id===PID||host)?(p.w?(used<6?'<button class="mini wt" data-id="'+esc(p.id)+'" data-on="0">プレイヤーにする</button>':''):'<button class="mini wt" data-id="'+esc(p.id)+'" data-on="1">観戦にする</button>'):'')+'</li>').join('')+(used<6?'<li style="opacity:.6"><i style="background:#ccc"></i>空席 '+(6-used)+'</li>':'');
+  $$('#lPlayers .wt').forEach(b=>b.onclick=()=>act({t:'watch',id:b.dataset.id,on:b.dataset.on==='1'}));
   $$('#modes button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===s.m);b.disabled=!host});
   $$('[data-show]').forEach(el=>el.hidden=el.dataset.show!==s.m);
   $$('[data-rk]').forEach(el=>el.hidden=el.dataset.rk!==s.rk);
@@ -785,11 +792,11 @@ function initScene(){if(!T){$('#stage').innerHTML='<p class="nogl">3D表示を�
 function drawBack(x,w,h){x.fillStyle='#1f2b4d';x.fillRect(0,0,w,h);x.strokeStyle='#c9a24a';x.lineWidth=w*.03;x.strokeRect(w*.06,w*.06,w-w*.12,h-w*.12);x.save();x.beginPath();x.rect(w*.1,w*.1,w-w*.2,h-w*.2);x.clip();x.strokeStyle='rgba(201,162,74,.35)';x.lineWidth=w*.008;for(let i=-h;i<w+h;i+=w*.09){x.beginPath();x.moveTo(i,0);x.lineTo(i+h,h);x.stroke();x.beginPath();x.moveTo(i,h);x.lineTo(i+h,0);x.stroke()}x.restore();x.fillStyle='#1f2b4d';x.beginPath();x.arc(w/2,h/2,w*.2,0,7);x.fill();x.strokeStyle='#c9a24a';x.lineWidth=w*.02;x.stroke();x.fillStyle='#c9a24a';x.font='900 '+(w*.24)+'px "Zen Maru Gothic",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('?',w/2,h/2+w*.01)}
 function label(sw=1.8,sh=.45){const c=document.createElement('canvas');c.width=512;c.height=128;const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));sp.scale.set(sw,sh,1);let k='';return{sp,set(text,color='#fbf5e8',bg='rgba(11,18,20,.72)'){const key=text+color+bg;if(key===k)return;k=key;const x=c.getContext('2d');x.clearRect(0,0,512,128);if(!text){t.needsUpdate=true;return}x.font='700 54px "Zen Maru Gothic",sans-serif';const w=Math.min(500,x.measureText(text).width+56);x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(256-w/2,14,w,100,50):x.rect(256-w/2,14,w,100);x.fill();x.fillStyle=color;x.textAlign='center';x.textBaseline='middle';x.fillText(text,256,66,470);t.needsUpdate=true}}}
 
-const ang=i=>(i-((meP()?.s)??0))*Math.PI/3;
+const ang=i=>(i-(mySeat()))*Math.PI/3;
 const at=(r,a,y=0)=>new T.Vector3(r*Math.sin(a),y,r*Math.cos(a));
 function trayPos(c){return c==='c'?new T.Vector3(0,0,0):at(TRAY_R,ang(+c))}
-function toCanon(x,z){const a=((meP()?.s)??0)*Math.PI/3,c=Math.cos(a),s=Math.sin(a);return[+(x*c+z*s).toFixed(3),+(-x*s+z*c).toFixed(3)]}
-function fromCanon(x,z){const a=-((meP()?.s)??0)*Math.PI/3,c=Math.cos(a),s=Math.sin(a);return new T.Vector3(x*c+z*s,0,-x*s+z*c)}
+function toCanon(x,z){const a=(mySeat())*Math.PI/3,c=Math.cos(a),s=Math.sin(a);return[+(x*c+z*s).toFixed(3),+(-x*s+z*c).toFixed(3)]}
+function fromCanon(x,z){const a=-(mySeat())*Math.PI/3,c=Math.cos(a),s=Math.sin(a);return new T.Vector3(x*c+z*s,0,-x*s+z*c)}
 
 const texCache=new Map();
 function cardTex(card,color,flags){const key=JSON.stringify([card.t,card.k,card.c,card.dg,color,flags,pref.kanji]);if(texCache.has(key))return texCache.get(key);
@@ -801,7 +808,7 @@ function cardTex(card,color,flags){const key=JSON.stringify([card.t,card.k,card.
   const t=G.tex(c);if(texCache.size>80)texCache.clear();texCache.set(key,t);return t}
 function cardObj(id){let o=G.cards[id];if(o)return o;const g=new T.Group();const geo=new T.PlaneGeometry(.78,1.1);const front=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xffffff,roughness:.55}));const back=new T.Mesh(geo,new T.MeshStandardMaterial({map:G.backT,roughness:.55}));back.rotation.y=Math.PI;front.castShadow=back.castShadow=true;g.add(front,back);g.position.copy(G.deck.position).setY(.4);G.sc.add(g);o=G.cards[id]={g,front,back,key:'#'};return o}
 
-function cardState(p){if(!S||S.ph==='lobby'||p.sp||isGMpid(p.id))return null;const me=meP();const all=amGM()||!me||me.sp;
+function cardState(p){if(!S||S.ph==='lobby'||p.sp||p.w||isGMpid(p.id))return null;const me=meP();const all=amGM()||!me||me.sp||me.w;
   if(S.ph==='revealed'){const c=K.rev[p.id]||(p.id!==PID||all||wolfish()?K.view[p.id]:null);return{mode:'flat',card:c,wolf:wolfSet().has(p.id)}}
   if(S.ck.includes(p.id)){const c=K.opened[p.id]||(p.id!==PID?K.view[p.id]:null);return{mode:'flat',card:c,ck:true}}
   if(wolfish()){if(p.id===PID)return{mode:'flat',card:K.view[PID]};return{mode:'float',card:all?K.view[p.id]:null}}
@@ -818,7 +825,7 @@ function frame(dt,t){const cam=G.cam,k=1-Math.exp(-dt*6);
   // カメラ
   let pos,look;const me=meP();const asp=cam.aspect,kk=asp<1?Math.min(2.2,.15+.95/asp):1,ko=asp<1?Math.min(1.8,.3+.55/asp):1;G.k=kk;G.sc.fog.near=11*kk;G.sc.fog.far=26*kk;
   if(!S){G.orbit+=dt*.08;pos=at(8.2*kk,G.orbit,5.2*kk);look=new T.Vector3(0,0,0)}
-  else if(pref.over||!me){const rev=S.ph==='revealed',rv=rev&&innerWidth>900?1.6:0,rz=rev&&innerWidth<=900?2.3*ko:0;pos=new T.Vector3(rv,12.5*ko+rz*.6,1.8+rz);look=new T.Vector3(rv,0,.2+rz)}
+  else if(pref.over||!me||me.w){const rev=S.ph==='revealed',rv=rev&&innerWidth>900?1.6:0,rz=rev&&innerWidth<=900?2.3*ko:0;pos=new T.Vector3(rv,12.5*ko+rz*.6,1.8+rz);look=new T.Vector3(rv,0,.2+rz)}
   else{pos=asp<1?new T.Vector3(0,5.6*kk,5.2*kk):new T.Vector3(0,4.3,6.9);const base=new T.Vector3(0,.15,0).sub(pos).normalize();base.applyAxisAngle(new T.Vector3(0,1,0),G.yaw);const side=new T.Vector3().crossVectors(base,new T.Vector3(0,1,0)).normalize();base.applyAxisAngle(side,G.pitch);look=pos.clone().add(base.multiplyScalar(6))}
   G.camPos.lerp(pos,k);G.camLook.lerp(look,k);cam.position.copy(G.camPos);cam.lookAt(G.camLook);if(Math.abs(cam.fov-G.fov)>.1){cam.fov+=(G.fov-cam.fov)*k;cam.updateProjectionMatrix()}
   // 席
@@ -848,8 +855,8 @@ function frame(dt,t){const cam=G.cam,k=1-Math.exp(-dt*6);
       const flags={ck:!!cs.ck,wolf:!!cs.wolf};const color=COLORS[p.c%6];const key=cs.card?JSON.stringify([cs.card,color,flags,pref.kanji]):'';
       if(key!==o.key){o.key=key;if(cs.card){o.front.material.map=cardTex(cs.card,color,flags);o.front.material.color.set(0xffffff)}else{o.front.material.map=G.backT}o.front.material.needsUpdate=true}
       const a=ang(p.s),base=at(CARD_R,a+CARD_OFF);let tp,tq;
-      if(cs.mode==='flat'){tp=base.clone().setY(.15+.004);const d=new T.Vector3(tp.x-G.camPos.x,0,tp.z-G.camPos.z);if(pref.over||!me)d.set(0,0,-1);d.normalize();tq=Qy(Math.atan2(-d.x,-d.z)).multiply(Qx(-Math.PI/2))}
-      else if(pref.over||!me){tp=base.clone().setY(.75+Math.sin(t*1.6+p.s)*.03);tq=Qx(cs.card?-Math.PI/2:Math.PI/2)}
+      if(cs.mode==='flat'){tp=base.clone().setY(.15+.004);const d=new T.Vector3(tp.x-G.camPos.x,0,tp.z-G.camPos.z);if(pref.over||!me||me.w)d.set(0,0,-1);d.normalize();tq=Qy(Math.atan2(-d.x,-d.z)).multiply(Qx(-Math.PI/2))}
+      else if(pref.over||!me||me.w){tp=base.clone().setY(.75+Math.sin(t*1.6+p.s)*.03);tq=Qx(cs.card?-Math.PI/2:Math.PI/2)}
       else{tp=base.clone().setY(1.38+Math.sin(t*1.6+p.s)*.045);const yaw=Math.atan2(G.camPos.x-tp.x,G.camPos.z-tp.z)+(cs.card?0:Math.PI);tq=Qy(yaw).multiply(Qx(cs.card?-.12:.12))}
       o.g.scale.setScalar(G.k>1?1+(G.k-1)*.45:1);o.g.position.lerp(tp,1-Math.exp(-dt*5));o.g.quaternion.slerp(tq,1-Math.exp(-dt*6))}}
   for(const [id,o] of Object.entries(G.cards))if(!live.has(id)){G.sc.remove(o.g);delete G.cards[id]}
@@ -857,7 +864,7 @@ function frame(dt,t){const cam=G.cam,k=1-Math.exp(-dt*6);
 
 /* ---- 操作（石のドラッグ・視点） ---- */
 let drag=null,look=null,dragPos=null,curT=0;
-function canMoveGem(i){if(!S||S.ph==='closed')return false;const me=meP();if(!me&&!priv(PID))return false;const gp=S.s.gp;if(priv(PID)||gp==='a')return true;if(gp==='o')return S.g[i]==='c'||S.g[i]===String(me.s);return false}
+function canMoveGem(i){if(!S||S.ph==='closed')return false;const me=meP();if((!me||me.w)&&!priv(PID))return false;const gp=S.s.gp;if(priv(PID)||gp==='a')return true;if(gp==='o')return S.g[i]==='c'||S.g[i]===String(me.s);return false}
 function bindPointer(cv){const ray=new T.Raycaster(),ndc=new T.Vector2(),hi=new T.Plane(new T.Vector3(0,1,0),-.42),tbl=new T.Plane(new T.Vector3(0,1,0),-.15),v=new T.Vector3();dragPos=new T.Vector3();
   const pts=new Map();let pinch=0,lp=0,down=null,lastTap={t:0,x:0,y:0};
   const setN=e=>{const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,G.cam)};
