@@ -73,7 +73,7 @@ textarea.t{min-height:92px;resize:vertical}
     <div class="or">コードで参加</div>
     <div class="row"><input id="codeIn" class="t" maxlength="6" placeholder="K7QF2M" autocomplete="off"><button class="b" id="bJoin">参加</button></div>
     <p id="netState">通信を準備しています…</p>
-    <p class="note">通話はDiscordやLINEなど、いつもの通話アプリを使ってください。<span style="float:right;opacity:.6">v11</span></p>
+    <p class="note">通話はDiscordやLINEなど、いつもの通話アプリを使ってください。<span style="float:right;opacity:.6">v12</span></p>
   </div>
 </div>
 
@@ -518,7 +518,7 @@ function hostPeers(){if(!isHost())return;const now=Date.now(),present=new Map();
 setInterval(()=>{if(!S)return;const now=Date.now();
   if(isHost()){let ch=false;const prev=snap();for(const pl of S.p.slice()){if(pl.off&&pl.id!==PID&&now-(H.lastSeen[pl.id]||now)>100000){S.p=S.p.filter(x=>x!==pl);S.g=S.g.split('').map(c=>c===String(pl.s)?'c':c).join('');S.ck=S.ck.filter(x=>x!==pl.id);delete H.sub[pl.id];rebuildPool();ch=true}}
     if(S.tm&&!S.tm.pr&&!S.tm.x&&S.tm.e<=now){S.tm.x=1;if(S.s.ta&&S.ph==='play')S.ph='revealed';ch=true}
-    if(ch||now-H.lastBc>8000)bcast(prev)}
+    if(ch||now-H.lastBc>20000)bcast(prev)}
   else if(S.ph!=='closed'){if(presOfPid(S.h)){H.hostGone=null}else{H.hostGone=H.hostGone||now;if(now-H.hostGone>100000){const nx=S.p.find(p=>p.id!==S.h&&presOfPid(p.id));if(nx&&nx.id===PID){const old=S.p.find(p=>p.id===S.h);if(old)old.off=true;S.h=PID;S.v+=1000;H.hostGone=null;toast('ホストを引き継ぎました');bcast(snap())}}}}
 },2000);
 
@@ -858,7 +858,7 @@ function frame(dt,t){const cam=G.cam,k=1-Math.exp(-dt*6);
       if(o.t<1){o.t=Math.min(1,o.t+dt/o.d);if(o.t>=1&&G.gemReady)sfx('drop');const e=o.t<.5?2*o.t*o.t:1-(-2*o.t+2)**2/2;o.m.position.lerpVectors(o.from,o.tgt,e);o.m.position.y+=Math.sin(Math.PI*o.t)*Math.min(.9,.15+o.from.distanceTo(o.tgt)*.18);o.m.rotation.y=o.spin+o.t*6;o.m.rotation.x=Math.sin(o.t*Math.PI)*.8}else{o.m.position.copy(o.tgt);o.m.rotation.x=0}})}
   else G.gems.forEach(o=>o.m.visible=false);
   // カーソル
-  const seen=new Set();if(S)for(const pr of peersList()){const ps=pr.presence;if(pr.sameTab||!ps||!Array.isArray(ps.cur)||typeof ps.pid!=='string')continue;const pl=S.p.find(p=>p.id===ps.pid);if(!pl)continue;seen.add(pr.peer);let c=G.cursors[pr.peer];if(!c){c=new T.Mesh(G.cursorGeo,new T.MeshBasicMaterial({color:COLORS[pl.c%6]}));G.sc.add(c);G.cursors[pr.peer]=c}c.material.color.set(COLORS[pl.c%6]);c.position.lerp(fromCanon(+ps.cur[0]||0,+ps.cur[1]||0).setY(.22+Math.sin(t*4)*.02),1-Math.exp(-dt*14))}
+  const seen=new Set();if(S)for(const pr of peersList()){const ps=pr.presence;if(pr.sameTab||!ps||!Array.isArray(ps.cur)||typeof ps.hold!=='number'||typeof ps.pid!=='string')continue;const pl=S.p.find(p=>p.id===ps.pid);if(!pl)continue;seen.add(pr.peer);let c=G.cursors[pr.peer];if(!c){c=new T.Mesh(G.cursorGeo,new T.MeshBasicMaterial({color:COLORS[pl.c%6]}));G.sc.add(c);G.cursors[pr.peer]=c}c.material.color.set(COLORS[pl.c%6]);c.position.lerp(fromCanon(+ps.cur[0]||0,+ps.cur[1]||0).setY(.22+Math.sin(t*4)*.02),1-Math.exp(-dt*14))}
   for(const [k2,c] of Object.entries(G.cursors))if(!seen.has(k2)){G.sc.remove(c);delete G.cursors[k2]}
   // カード
   const live=new Set();
@@ -886,23 +886,23 @@ function bindPointer(cv){const ray=new T.Raycaster(),ndc=new T.Vector2(),hi=new 
   const openMenu=(g,x,y)=>{const m=$('#menu');const opts=[['c','中央へ戻す']].concat(S.p.map(p=>[String(p.s),(p.id===PID?'自分':p.n+'さん')+'のトレーへ']));m.innerHTML=opts.filter(o=>o[0]!==S.g[g]).map(o=>'<button data-to="'+o[0]+'">'+esc(o[1])+'</button>').join('');m.hidden=false;m.style.left=Math.max(8,Math.min(x,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-m.offsetHeight-8))+'px';m.querySelectorAll('button').forEach(b=>b.onclick=()=>{m.hidden=true;act({t:'gem',i:g,to:b.dataset.to})})};
   const tryTake=e=>{setN(e);if(S&&ray.ray.intersectPlane(tbl,v)&&Math.hypot(v.x,v.z)<1.1&&meP()&&canMoveGem(S.g.indexOf('c')))act({t:'take'})};
   cv.addEventListener('pointerdown',e=>{$('#menu').hidden=true;if(e.button===2)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
-    if(pts.size===2){if(drag){setPres({hold:null});drag=null}look=null;clearTimeout(lp);const [a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);return}
+    if(pts.size===2){if(drag){setPres({hold:null,cur:null});drag=null}look=null;clearTimeout(lp);const [a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);return}
     down={x:e.clientX,y:e.clientY,moved:false};setN(e);const g=S?pickGem(e):null;
-    if(g!=null&&canMoveGem(g)){drag={i:g};sfx('pick');ray.ray.intersectPlane(hi,dragPos);setPres({hold:g});if(e.pointerType!=='mouse')lp=setTimeout(()=>{if(drag&&drag.i===g&&down&&!down.moved){drag=null;setPres({hold:null});openMenu(g,down.x,down.y)}},550)}
+    if(g!=null&&canMoveGem(g)){drag={i:g};sfx('pick');ray.ray.intersectPlane(hi,dragPos);setPres({hold:g});if(e.pointerType!=='mouse')lp=setTimeout(()=>{if(drag&&drag.i===g&&down&&!down.moved){drag=null;setPres({hold:null,cur:null});openMenu(g,down.x,down.y)}},550)}
     else look={x:e.clientX,y:e.clientY}});
   cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===2&&pinch){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(d>10){G.fov=Math.max(28,Math.min(64,G.fov*pinch/d));pinch=d}return}
     if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8){down.moved=true;clearTimeout(lp)}
     setN(e);if(drag){ray.ray.intersectPlane(hi,v)&&dragPos.copy(v)}else if(look){G.yaw=Math.max(-1.05,Math.min(1.05,G.yaw-(e.clientX-look.x)*.004*(pref.invx?-1:1)));G.pitch=Math.max(-.35,Math.min(.3,G.pitch+(e.clientY-look.y)*.003*(pref.inv?-1:1)));look={x:e.clientX,y:e.clientY}}
-    const now=performance.now();if(S&&now-curT>(drag?120:300)&&ray.ray.intersectPlane(tbl,v)){const c=Math.hypot(v.x,v.z)<4.2?toCanon(v.x,v.z):null,o=NET.myPres.cur;if(!c!==!o||(c&&o&&Math.hypot(c[0]-o[0],c[1]-o[1])>.06)){curT=now;setPres({cur:c})}}});
+    const now=performance.now();if(S&&drag&&now-curT>150&&ray.ray.intersectPlane(tbl,v)){const c=toCanon(v.x,v.z),o=NET.myPres.cur;if(!o||Math.hypot(c[0]-o[0],c[1]-o[1])>.08){curT=now;setPres({cur:c})}}});
   const up=e=>{pts.delete(e.pointerId);clearTimeout(lp);if(pts.size<2)pinch=0;
-    if(drag){const i=drag.i,to=dropAt(dragPos);drag=null;setPres({hold:null});if(to&&S){const b=trayPos(to),dx=dragPos.x-b.x,dz=dragPos.z-b.z;if(S.g[i]===to)gemSlot[i]=clampSlot(to,dx,dz,i);else{G.dropHint={i,c:to,dx,dz};if(!isHost())S.g=S.g.slice(0,i)+to+S.g.slice(i+1);act({t:'gem',i,to})}}}
+    if(drag){const i=drag.i,to=dropAt(dragPos);drag=null;setPres({hold:null,cur:null});if(to&&S){const b=trayPos(to),dx=dragPos.x-b.x,dz=dragPos.z-b.z;if(S.g[i]===to)gemSlot[i]=clampSlot(to,dx,dz,i);else{G.dropHint={i,c:to,dx,dz};if(!isHost())S.g=S.g.slice(0,i)+to+S.g.slice(i+1);act({t:'gem',i,to})}}}
     else if(down&&!down.moved&&e.pointerType!=='mouse'){const now=performance.now();if(now-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){tryTake(e);lastTap.t=0}else lastTap={t:now,x:e.clientX,y:e.clientY}}
     look=null;if(!pts.size)down=null};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('dblclick',tryTake);
   cv.addEventListener('wheel',e=>{e.preventDefault();G.fov=Math.max(28,Math.min(64,G.fov+Math.sign(e.deltaY)*3))},{passive:false});
-  cv.addEventListener('contextmenu',e=>{e.preventDefault();if(!$('#menu').hidden)return;setN(e);const g=S?pickGem(e):null;if(g==null||!canMoveGem(g))return;if(drag){drag=null;setPres({hold:null})}openMenu(g,e.clientX,e.clientY)})}
+  cv.addEventListener('contextmenu',e=>{e.preventDefault();if(!$('#menu').hidden)return;setN(e);const g=S?pickGem(e):null;if(g==null||!canMoveGem(g))return;if(drag){drag=null;setPres({hold:null,cur:null})}openMenu(g,e.clientX,e.clientY)})}
 function showStamp(pid,text){G.stamps[pid]={text,until:performance.now()+2600}}
 
 /* ================= 起動 ================= */
