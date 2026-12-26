@@ -20,3 +20,15 @@
 - 部屋番号（5文字）か招待リンク（`…/futari/#ABCDE`）で入室。部屋はいくつでも同時に作れます
 - 通信：同じ Firebase プロジェクトの Realtime Database の `futari/` 以下（お題あて卓の `rooms/` とは別）
 - 設定は `../firebase-config.js` を共用。`database.rules.json` に `futari` のルールを追加済みなので、コンソールのルールを貼り直して公開してください
+
+---
+
+# にじなな練習卓（`nijinana/`）
+
+にじなな（NIJISANJI 7 Colors Card Game）の非公式の練習用ページです。`https://snowmagics.github.io/odai-online/nijinana/` で開きます。CPU戦、デッキ編集、友達とのオンライン対戦ができます。
+
+- 部屋番号（5文字）か招待リンク（`…/nijinana/#ABCDE`）で入室。ログイン不要
+- 通信：Realtime Database の `futari/` 以下をふたり盤と共用（`game` が `nijinana` の部屋）。ルールの変更は不要
+- 盤面は送らず、乱数の種と選択の記録を共有して両方の端末で再生する。記録の形やルール処理を変えたら、`online.js` の `VER` と `index.html` の `?v=` を上げる
+- カード画像はリポジトリに入れない。読み込んだ人の端末（IndexedDB）にだけ保存する
+- ANYCOLOR・タカラトミーとは関係ありません

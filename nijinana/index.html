@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>にじなな練習卓</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#b9e1f5,#0e2f45);--mine:light-dark(#fff3b8,#4a4117);--card:light-dark(#fff,#1b4259);--ink:light-dark(#12293a,#eef8fd);--sub:light-dark(#3f5a6c,#a9c8d8);--hot:light-dark(#d81e5b,#ff6f9c);--onhot:light-dark(#fff,#2b0412);--line:light-dark(#12293a33,#ffffff33);
+--R:#e8383d;--O:#f08300;--Y:#f5cf00;--G:#22a55a;--B:#1f8fe0;--I:#3a48b8;--V:#9646b5;--w:clamp(54px,16.4vw,96px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.b{min-height:44px;padding:6px 16px;border:0;border-radius:22px;background:var(--card);font-weight:700}.b.go{background:var(--hot);color:var(--onhot)}.b:disabled{opacity:.45;cursor:default}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;max-width:1240px;margin:auto}header h1{font-size:22px;font-weight:800;margin-right:auto}header .b{padding:4px 13px;font-size:14px}
+#start{max-width:1240px;margin:auto;padding:8px 16px 48px}#start h2{font-size:clamp(28px,6vw,46px);font-weight:800;margin:14px 0 6px}
+.decks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}@media(max-width:760px){.decks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dk{border:4px solid transparent;border-radius:18px;background:var(--card);display:flex;flex-direction:column}.dk>button{border:0;background:none;text-align:left;padding:12px 14px 4px;display:flex;flex-direction:column;gap:5px;font-weight:500;font-size:14px;flex:1;border-radius:14px}.dk>button:disabled{opacity:.6}.dk b{font-size:18px;line-height:1.2}.dk .ed{flex:none;font-weight:700;text-decoration:underline;min-height:44px;padding:8px 14px;color:var(--hot)}.dk[data-on=true]{border-color:var(--hot)}.dk.add{background:none;border:3px dashed var(--ink);justify-content:center}#start h3{font-size:20px;margin:26px 0 0}.imgb{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:18px;font-size:14px}.ld{margin:4px 0;font-size:15px}.cho{margin:0;font-size:14px;font-weight:700;display:grid}.cho b{font-size:22px;min-height:44px;display:grid;align-items:center}
+.arc{width:100%;display:block}.set{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:18px}.set label{display:grid;font-size:14px;font-weight:700;gap:3px}.set select{min-height:44px;font-size:16px;border:0;border-radius:12px;padding:0 10px;background:var(--card)}
+</style>
+<header><h1>にじなな練習卓</h1><button class="b" id="undo">1手戻す</button><button class="b" id="hint" aria-pressed="false">おすすめ</button><button class="b" id="mk">デッキを作る</button><button class="b" id="cards">カード一覧</button><button class="b" id="rules">遊び方</button><button class="b" id="new">新しい対戦</button></header>
+<main id="start">
+<h2>どのデッキで練習する？</h2>
+<div class="set"><p class="cho">使うデッキ<b id="chosen"></b></p><label for="opd">相手のデッキ<select id="opd"></select></label><label for="lv">CPU<select id="lv"><option value="2">ふつう</option><option value="1">やさしい</option></select></label><label for="fst">先攻・後攻<select id="fst"><option value="r">ランダム</option><option value="0">先攻</option><option value="1">後攻</option></select></label><button class="b go" id="go">対戦を始める</button><button class="b" id="resume" hidden>続きから</button></div>
+<section id="online" hidden><h3>友達とオンライン対戦</h3><div class="set"><label for="nm">あなたの名前<input id="nm" maxlength="12" autocomplete="off" placeholder="ななし"></label><button class="b go" id="mkroom">部屋を作る</button><label for="rc">部屋番号<input id="rc" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="5文字"></label><button class="b" id="inroom">部屋に入る</button><button class="b" id="back" hidden></button></div><p id="onst" aria-live="polite"></p></section>
+<div class="imgb"><button class="b" id="imgs">カード画像を読み込む</button><span id="imst" aria-live="polite"></span></div>
+<h3>自分のデッキ</h3><div class="decks" id="mydeck"></div><h3>スターター</h3><div class="decks" id="stdeck"></div><h3>ブースターの見本（自動で組んだ例）</h3><div class="decks" id="exdeck"></div>
+<p style="font-size:14px;color:var(--sub);max-width:70ch;margin-top:26px">ファンが作った非公式の練習用です。ANYCOLOR・タカラトミーとは関係ありません。カードの効果文は練習用に書き直した要約なので、正式な文面は実物や公式サイトで確認してください。</p>
+</main>
+<style>
+#game{max-width:1240px;margin:auto;padding:0 12px 210px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}#game[hidden]{display:none}
+.side{border-radius:20px;padding:10px 12px;margin-bottom:8px}.side.me{background:var(--mine)}.side.op{background:light-dark(#ffffff70,#ffffff14)}
+.bar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:14px}.bar b{font-size:16px}.bar button{border:0;background:none;text-decoration:underline;padding:4px 2px;min-height:32px;font-weight:700}
+.clr{display:flex;gap:5px;align-items:center;margin:6px 0;flex-wrap:wrap;font-size:13px;font-weight:700}
+.k{width:clamp(34px,9.6vw,44px);height:44px;border-radius:10px;border:2px solid var(--ink);font-weight:800;color:#fff;background:light-dark(#12293a,#05151f);padding:0;text-shadow:0 1px 2px #0008}.k.can{outline:3px solid var(--hot);outline-offset:2px;animation:pulse 1.4s infinite}.k.hint{box-shadow:0 0 0 7px #ffd400}
+@keyframes pulse{50%{outline-offset:4px}}@keyframes pop{from{scale:.6;opacity:.2}}.pop{animation:pop .35s}
+.niji{display:flex;margin-left:auto;align-items:center;gap:3px}.niji i{width:15px;height:15px;border-radius:50%;border:2px solid var(--line)}
+.row{display:flex;gap:6px;justify-content:center;min-height:calc(var(--w)*1.4 + 24px)}.slot{width:var(--w);text-align:center;font-weight:800;font-size:14px;line-height:1.5}
+.slot.e::before{content:"";display:block;height:calc(var(--w)*1.4);border:2px dashed var(--line);border-radius:8px}
+.c{position:relative;display:flex;flex-direction:column;width:var(--w);height:calc(var(--w)*1.4);border-radius:8px;border:2px solid var(--ink);background:var(--card);padding:3px 4px;overflow:hidden;text-align:left;font-size:clamp(10px,2.9vw,13px);line-height:1.2;font-weight:700;transition:rotate .25s,translate .15s;background-size:cover;background-position:center;flex:none}
+.c .t{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800}.c .n{margin-top:2px;overflow-wrap:anywhere}.c .f{margin-top:auto;font-size:.88em;color:var(--sub)}.c .p{font-size:clamp(13px,3.6vw,17px);font-weight:800}.dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:end}.dots i{width:clamp(7px,2vw,10px);height:clamp(7px,2vw,10px);border-radius:50%}
+.c.img>*{visibility:hidden}.c.C.img{background-size:contain;background-repeat:no-repeat}.c.E{background-color:light-dark(#ffe0ea,#5a2740)}.c.S{background-color:light-dark(#dff5df,#24523a)}
+.c.rest{rotate:90deg;scale:.71}.c.can{outline:3px solid var(--hot);outline-offset:1px}.c.sel{translate:0 -8px;box-shadow:0 0 0 5px var(--hot)}.c.hint{box-shadow:0 0 0 6px #ffd400}.c.back{background:repeating-linear-gradient(135deg,var(--R) 0 9px,var(--O) 0 18px,var(--Y) 0 27px,var(--G) 0 36px,var(--B) 0 45px,var(--I) 0 54px,var(--V) 0 63px)}
+.up{color:var(--hot)}#hand{display:flex;gap:6px;overflow-x:auto;padding:12px 4px 8px}
+.zone{display:flex;gap:8px;align-items:end;font-size:13px;font-weight:700}.zone>div{width:min(var(--w),64px)}.zone .c{--w:min(16.4vw,64px);font-size:10px}
+aside{position:sticky;top:8px;align-self:start;display:grid;gap:10px;max-height:calc(100vh - 190px);grid-template-rows:auto minmax(120px,1fr)}
+#det{background:var(--card);border-radius:18px;padding:14px;white-space:pre-line}#det h3{font-size:20px}#det p{margin:6px 0;font-size:17px;line-height:1.6}#det img{width:130px;float:right;margin:0 0 8px 10px;border-radius:8px}
+#log{overflow:auto;font-size:14px;background:light-dark(#ffffff70,#ffffff14);border-radius:18px;padding:10px 14px}#log div{padding:1px 0}#log .turn{font-weight:800;margin-top:8px;border-top:2px solid var(--line);padding-top:6px}#log .hit,#log .trig,#log .over{color:var(--hot);font-weight:700}#log .why{color:var(--sub);padding-left:1em}
+#act{position:fixed;inset:auto 0 0;background:var(--card);box-shadow:0 -4px 18px #0003;padding:9px 14px max(10px,env(safe-area-inset-bottom));z-index:5}#act[hidden]{display:none}#act>div{max-width:1212px;margin:auto}
+#msg{font-weight:800}#last{font-size:14px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#why{font-size:14px;color:var(--hot);font-weight:700}#btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#btns .b:not(.go){background:var(--bg)}#tray{display:flex;gap:6px;overflow-x:auto;padding:10px 4px 6px}#tray:empty,#why:empty,#btns:empty{display:none}
+dialog{border:0;border-radius:20px;width:min(860px,94vw);max-height:88vh;background:var(--card);color:var(--ink);padding:18px;overflow:auto}dialog::backdrop{background:#06202fcc}dialog .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}dialog .b{background:var(--bg)}
+.li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);white-space:pre-line}.li .c{--w:64px;font-size:10px}.li h3{font-size:17px}.li p{margin:2px 0;font-size:15px}
+@media(max-width:980px){#game{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none;grid-template-rows:none}#log{max-height:300px}}
+@media(min-width:981px){:root{--w:88px}}
+.zone{white-space:nowrap}#sel{display:none;white-space:pre-line;font-size:15px;line-height:1.45;max-height:96px;overflow:auto;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+@media(min-width:981px){.side{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center}.bar,.clr,#hand{grid-column:1/-1}.zone{grid-column:1}.me .zone{grid-row:2}.me .row{grid-row:2;grid-column:2}#hand{justify-content:center}.clr{margin:4px 0}:root{--w:82px}#game{padding-bottom:190px}}
+@media(max-width:980px){#sel:not(:empty){display:block}.zone>div{width:38px}.zone .c{--w:38px;font-size:9px;padding:2px}.zone .c .f,.zone .c .p{display:none}.zone{font-size:12px;justify-content:center;gap:28px}.zone>div{display:grid;justify-items:center}#hand{padding:10px 4px 6px}.slot{font-size:13px;line-height:1.3}.row{min-height:0}}
+@media(max-width:600px){header{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:6px 10px}header h1{font-size:16px}header>*{flex:none}.side{padding:6px 8px}.k{height:38px}}
+</style>
+<main id="game" hidden>
+<div><section class="side op" id="op" aria-label="相手"></section><section class="side me" id="me" aria-label="自分"></section></div>
+<aside><div id="det"></div><div id="log" aria-label="対戦の記録"></div></aside>
+</main>
+<div id="act" hidden><div><div id="last"></div><div id="msg" aria-live="polite"></div><div id="why"></div><div id="sel"></div><div id="tray"></div><div id="btns"></div></div></div>
+<style>
+#build{max-width:1240px;margin:auto;padding:4px 16px 60px}#build[hidden],#start[hidden]{display:none}#build h2{font-size:30px;margin:8px 0 14px}#build h3{font-size:18px}.chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:24px}.li2{background:var(--card);border-radius:16px;padding:12px 14px}.li2 .b{background:var(--hot);color:var(--onhot);display:flex;gap:10px;align-items:center}.li2 small{font-weight:500}.li2 p,.chn{white-space:pre-line;font-size:14px;margin:8px 0 0}
+#build input:not([type=checkbox]),#build select,#build textarea{font:inherit;font-size:16px;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:4px 10px;width:100%}#build textarea{margin:8px 0}
+.bg{display:grid;grid-template-columns:380px minmax(0,1fr);gap:20px;align-items:start}.sum{background:var(--mine);border-radius:20px;padding:14px 16px}.sum label{display:grid;font-size:14px;font-weight:700}.cnt{margin:12px 0 4px;font-size:14px}.cnt b{font-size:34px;color:var(--hot);line-height:1}.cnt.okk b{color:inherit}.er{color:var(--hot);font-weight:700;margin:4px 0;font-size:14px}
+.lvs{display:flex;gap:8px;align-items:end;height:104px;font-size:13px;text-align:center}.lvs div{flex:1}.lvs i{display:block;background:var(--ink);border-radius:5px 5px 0 0}.cols{display:flex;gap:5px;margin:10px 0;font-size:14px;font-weight:700;text-align:center}.cols div{flex:1}.cols b{display:block;color:#fff;border-radius:8px;text-shadow:0 1px 2px #000a}
+.act2{display:flex;flex-wrap:wrap;gap:8px}.act2 .b{font-size:14px;padding:4px 14px}#hd{display:flex;gap:5px;flex-wrap:wrap}#hd .c{--w:62px;font-size:10px}#out{font-weight:700;font-size:15px;overflow-wrap:anywhere}#out:empty{display:none}.ad{border-top:1px solid var(--line);padding:8px 0;font-size:15px}.ad p{margin:0 0 6px}.ad .b{font-size:14px;margin:0 6px 6px 0;padding:4px 12px}.ad small{margin-left:6px}
+.flt{display:grid;grid-template-columns:minmax(0,1fr) 130px 100px auto;gap:8px;align-items:center;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}.ck{font-size:14px;font-weight:700;display:flex;gap:6px;align-items:center;min-height:44px}.ck input{width:20px;height:20px}
+#pool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#pool>p{grid-column:1/-1;margin:0;font-size:14px}.pc{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;background:light-dark(#ffffff80,#ffffff14);border-radius:14px;padding:10px;font-size:14px;line-height:1.45}.pc.in{background:var(--card)}.pc .c{--w:64px;font-size:10px;cursor:default}.pc p{margin:2px 0;white-space:pre-line}.pc .mt{color:var(--sub);font-size:13px}.pc>div{display:flex;flex-direction:column}.st{display:flex;gap:12px;align-items:center;margin-top:auto;padding-top:6px;font-size:18px}.st .b{background:var(--bg);width:48px;padding:0;font-size:20px}
+#jump{display:none}@media(max-width:1000px){#jump{display:inline-block}.bg{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){#pool,.chs{grid-template-columns:minmax(0,1fr)}.flt{grid-template-columns:1fr 1fr}.flt input[type=search]{grid-column:1/-1}}
+</style>
+<main id="build" hidden><h2 id="bt"></h2><div id="bd"></div></main>
+<style>
+#online[hidden],#lobby[hidden]{display:none}#online{background:var(--mine);border-radius:20px;padding:14px 16px;margin-top:22px}#start #online h3{margin:0}#online .set{margin-top:8px}#online input,#lobby select{min-height:44px;width:150px;font:inherit;font-size:16px;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:4px 10px}#rc{text-transform:uppercase}#onst{margin:8px 0 0;font-size:14px;font-weight:700}
+#lobby{max-width:720px;margin:auto;padding:4px 16px 60px}#lobby h2{font-size:30px;margin:8px 0}#code2{font-size:clamp(44px,13vw,72px);font-weight:800;letter-spacing:.08em;line-height:1.1}.seat{background:var(--card);border-radius:16px;padding:12px 16px;margin:10px 0;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.seat b{font-size:19px}.seat span{font-size:15px}.seat .ok{color:var(--hot);font-weight:700;margin-left:auto}#lobby select{width:min(320px,100%)}#lobby .row2{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0}#lobby label{display:grid;font-size:14px;font-weight:700}
+</style>
+<main id="lobby" hidden><h2>対戦部屋</h2><p id="lst" aria-live="polite"></p><div id="code2"></div><div class="row2"><button class="b" id="cplink">招待リンクをコピー</button><button class="b" id="outroom">部屋を出る</button></div><div id="seats"></div><div class="row2" id="mydk"><label for="ldk">使うデッキ<select id="ldk"></select></label><button class="b go" id="ready">このデッキで準備完了</button></div></main>
+<dialog id="dlg"><div class="hd"><h2 id="dt"></h2><button class="b" id="dx">閉じる</button></div><div id="db"></div></dialog>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<script src="cards.js?v=1"></script><script src="booster.js?v=1"></script><script src="engine.js?v=1"></script><script src="effects.js?v=1"></script><script src="ai.js?v=1"></script><script src="decks.js?v=1"></script><script src="ui.js?v=1"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="../firebase-config.js"></script><script src="online.js?v=1"></script>
+</body></html>
