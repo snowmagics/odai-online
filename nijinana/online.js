@@ -11,8 +11,8 @@ $('online').hidden=false;say('サーバーにつないでいます…');
 ready.then(ok=>{say(ok?'つながりました。':'サーバーにつながりません。通信環境を確かめて、再読み込みしてください。');if(ok)route()});
 // ---- 届いたデータの検査
 const okDeck=d=>typeof d==='string'?!!(DECKS[d]):!!(d&&CARDS[d.ch]?.type==='C'&&Array.isArray(d.main)&&d.main.every(k=>CARDS[k]&&CARDS[k].type!=='C')&&!deckErrors(d.ch,countOf(d.main)).length);
-// 送るデッキは枚数表に縮める
-const pack=d=>typeof d==='string'?d:{ch:d.ch,name:clean(d.name,30),m:countOf(d.main)},open=d=>{if(typeof d==='string')return DECKS[d]?d:null;if(!d||typeof d.m!=='object'||!d.m)return null;const keys=Object.keys(d.m).sort();if(!keys.every(k=>CARDS[k]&&Number.isInteger(d.m[k])&&d.m[k]>0&&d.m[k]<5))return null;const x={ch:d.ch,name:clean(d.name,30)||'デッキ',main:keys.flatMap(k=>Array(d.m[k]).fill(k))};return okDeck(x)?x:null};
+// 送るデッキは枚数表に縮める。デッキ名は中身のヒントになるので送らず、画面にはチャンネル名を出す
+const pack=d=>typeof d==='string'?d:{ch:d.ch,m:countOf(d.main)},open=d=>{if(typeof d==='string')return DECKS[d]?d:null;if(!d||typeof d.m!=='object'||!d.m)return null;const keys=Object.keys(d.m).sort();if(!keys.every(k=>CARDS[k]&&Number.isInteger(d.m[k])&&d.m[k]>0&&d.m[k]<5))return null;const x={ch:d.ch,name:CARDS[d.ch]?.name||'デッキ',main:keys.flatMap(k=>Array(d.m[k]).fill(k))};return okDeck(x)?x:null};
 const parse=raw=>{try{const d=JSON.parse(raw);if(d?.game!=='nijinana'||!Array.isArray(d.p))return null;d.rec=(d.rec||[]).map(a=>Array.isArray(a)?a:[]);return d}catch{return null}};
 const nameOf=(d,i)=>clean(d.n?.[i],12)||'ななし';
 function tx(f){if(!cur)return Promise.resolve(false);const c=cur;let did=false;return new Promise(res=>c.ref.child('d').transaction(raw=>{did=false;const d=parse(raw);if(!d)return raw===null?null:undefined;const x=f(d);if(!x)return;did=true;x.seq=(x.seq||0)+1;return JSON.stringify(x)},(e,ok)=>{if(e){c.msg='送信できませんでした。通信を確かめてください。';N.redraw()}res(ok&&did)},true))}
