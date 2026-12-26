@@ -25,7 +25,7 @@ $('go').onclick=()=>{const op=$('opd').value,f=$('fst').value;store.set('nn-set'
  begin({seed:Math.random()*2**32>>>0,decks:[deckOf(my)||'SD04',deckOf(op==='r'?(a=>a[Math.random()*a.length|0])([...ks,...Object.keys(ex)]):op)||'SD01'],first:f==='r'?Math.random()*2|0:+f},+$('lv').value,[])};
 $('resume').onclick=()=>{const s=store.get('nn-game2');try{begin(s.o,s.lvl,s.rec)}catch{store.set('nn-game2',null);start()}};
 function begin(oo,l,r){me=0;net=null;o=oo;lvl=l;notes=[];focus=null;replay(r);view('game');loop()}
-function replay(r){g=new Game(o);g.rndAI=n=>Math.random()*n|0;for(const a of r)g.answer(a);rec=r.slice();g.fxEv=[];sel=[];notes=notes.filter(n=>n.at<=g.log.length)}
+function replay(r){lopen='';llen=-1;g=new Game(o);g.rndAI=n=>Math.random()*n|0;for(const a of r)g.answer(a);rec=r.slice();g.fxEv=[];sel=[];notes=notes.filter(n=>n.at<=g.log.length)}
 function put(a){if(net){net.put(a);return}g.answer(a);rec.push(a);sel=[];store.set('nn-game2',g.over?null:{o,lvl,rec});loop()}
 function loop(){clearTimeout(tm);draw();if(net||!g.req||g.req.p===me)return;
  const slow=['main','action','color','react','target'].includes(g.req.kind);tm=setTimeout(()=>{const r=g.req;let t=think(g,r);
@@ -46,7 +46,7 @@ function draw(){const foe=1-me,opn=net?net.foe():'CPU',r=g.req&&g.req.p===me&&!(
  $('op').innerHTML=bar(b,foe)+zone(b,foe)+fld(b)+line(b,foe);
  $('me').innerHTML=line(a,me)+fld(a)+`<div id="hand">${a.hand.map(card).join('')}</div>`+zone(a,me)+bar(a,me);$('hand').scrollLeft=sc;
  // 行動欄
- $('last').textContent=g.log.slice(-2).map(l=>l.t).join('　→　');const vis=new Set([...a.hand,...a.field,...b.field,a.stage,a.set].filter(Boolean).map(c=>c.id)),B=$('btns');B.innerHTML='';
+ $('last').textContent=g.log.slice(-2).map(l=>(l.g?`${CARDS[l.g.no].name}［${l.g.why}］`:'')+ltxt(l.t)).join('　→　');const vis=new Set([...a.hand,...a.field,...b.field,a.stage,a.set].filter(Boolean).map(c=>c.id)),B=$('btns');B.innerHTML='';
  const btn=(t,f,go,dis)=>{const e=document.createElement('button');e.className='b'+(go?' go':'');e.textContent=t;e.disabled=!!dis;e.onclick=f;B.append(e)};
  $('tray').innerHTML=r?(r.show?(u=>r.show.map(no=>{const q=r.opts.findIndex((x,i)=>x.c?.no===no&&!u.has(i));if(q>=0)u.add(q);return q>=0?card(r.opts[q].c):face(no,'',`data-no="${no}" style="opacity:.55"`)}))(new Set).join(''):r.opts.filter(x=>x.card&&!vis.has(x.card)).map(x=>card(x.c)).join('')):'';
  $('why').textContent=h?`おすすめ：${h.a.map(i=>lab(r,i)).join('、')||'選ばない'}。${h.why}`:'';
@@ -58,7 +58,21 @@ function draw(){const foe=1-me,opn=net?net.foe():'CPU',r=g.req&&g.req.p===me&&!(
    if(r.cancel)btn('使うのをやめる',()=>net?net.cancel():undo());if(!r.min&&r.max===1)btn(r.kind==='react'?'止めない':r.kind==='set'?'セットしない':'選ばない',()=>put([]))}
   r.opts.forEach((x,i)=>{if(!x.card&&x.color==null&&x.ch==null)btn(x.label,()=>put([i]),['mull','kagami','yes','where'].includes(r.kind))})}
  if(net)net.bar(btn);$('undo').disabled=!rec.length||!!(net&&net.busy());$('hint').setAttribute('aria-pressed',hint);$('hint').textContent=hint?'おすすめ：表示中':'おすすめ';
- detail();let n=0;$('log').innerHTML=g.log.map((l,i)=>{let s='';while(notes[n]&&notes[n].at<=i){s+=`<div class="why">CPUの理由：${notes[n].t}</div>`;n++}return s+`<div class="${l.k}">${l.k==='turn'||l.k==='over'?'':l.p===foe?esc(opn)+'｜':'自分｜'}${esc(l.t)}</div>`}).join('');$('log').scrollTop=1e6}
+ detail();drawLog()}
+// ---- 対戦の記録：カードと効果ごとにまとめる
+let lopen='',llen=-1;const who=p=>p===me?'あなた':net?net.foe():'相手';
+const cnm=no=>{const d=CARDS[no];return d.name+(d.lv===''?'':` Lv${d.lv}`)};
+const ltxt=t=>t.replace(/\{\{P:(\d)\}\}/g,(m,p)=>who(+p)).replace(/\{\{c:(\w)\}\}/g,(m,c)=>CN[c]).replace(/\{\{([\w-]+)\}\}/g,(m,n)=>CARDS[n]?cnm(n):m);
+const lhtm=(t,key)=>{let k=0;return esc(t).replace(/\{\{P:(\d)\}\}/g,(m,p)=>`<b>${esc(who(+p))}</b>`).replace(/\{\{c:(\w)\}\}/g,(m,c)=>`<i class="chip" style="background:var(--${c})">${CN[c]}</i>`).replace(/\{\{([\w-]+)\}\}/g,(m,n)=>CARDS[n]?lchip(n,key+'.'+k++):m)};
+const lchip=(no,id)=>`<button class="lc" data-l="${id}" data-n="${no}" aria-expanded="${lopen===id+':'+no}">${cnm(no)}</button>`;
+const lcard=id=>lopen.startsWith(id+'.')||lopen.startsWith(id+':')?(d=>`<div class="lk"><b>${d.name}</b>${stH(d)}${fxH(d)}</div>`)(CARDS[lopen.split(':')[1]]):'';
+function drawLog(){let h='',cur=null,n=0;const seen=new Set,box=$('log'),end=box.scrollHeight-box.scrollTop-box.clientHeight<40,close=()=>{if(cur)h+='</div>';cur=null};
+ g.log.forEach((l,i)=>{const id=l.g?.id;let why='';while(notes[n]&&notes[n].at<=i)why+=`<div class="why">CPUの理由：${esc(notes[n++].t)}</div>`;
+  if(!id){close();h+=why+`<div class="${l.k==='turn'||l.k==='over'?l.k:'ln '+(l.p===me?'my':'')}">${l.k==='turn'||l.k==='over'?'':`<span class="wh2">${esc(who(l.p))}</span>`}${lhtm(l.t,i)}</div>${lcard(i)}`;return}
+  if(cur!==id){close();cur=id;const f=!seen.has(id);seen.add(id);h+=`<div class="lg ${l.g.p===me?'my':''}"><div class="lh"><span class="wh2">${esc(who(l.g.p))}</span>${lchip(l.g.no,'g'+i)}<span class="tm">${l.g.why}${f?'':'（続き）'}</span></div>${lcard('g'+i)}`}
+  h+=why+`<div class="ls ${l.k}">${lhtm(l.t,i)}</div>${lcard(i)}`});close();
+ const y=box.scrollTop;box.innerHTML=h||'';if(g.log.length!==llen){if(end||llen<0||g.log.length<llen)box.scrollTop=1e7;else box.scrollTop=y}else box.scrollTop=y;llen=g.log.length}
+$('log').onclick=e=>{const b=e.target.closest('.lc');if(!b)return;e.stopPropagation();const k=b.dataset.l+':'+b.dataset.n;lopen=lopen===k?'':k;const box=$('log');drawLog();const o=box.querySelector('.lk');if(o){const a=o.getBoundingClientRect(),z=box.getBoundingClientRect();if(a.bottom>z.bottom)box.scrollTop+=Math.min(a.bottom-z.bottom+8,a.top-z.top-40)}box.querySelector(`[data-l="${b.dataset.l}"]`)?.focus({preventScroll:true})};
 const lab=(r,i)=>{const x=r.opts[i];return x.c?.no?CARDS[x.c.no].name+(x.v==='call'?'でカラーコール':x.v==='atk'?'で攻撃':''):x.color!=null?`左から${x.color+1}枚目`:x.label};
 const limT=l=>l==='IO'?'IRIS ONE：デッキに合計1枚まで':l==='同じ#'?'限定：チャンネルと同じ#がある時だけ':l[0]==='#'?`限定：チャンネルが${l}の時だけ`:`限定：チャンネルが「${l.slice(2)}」の時だけ`;
 // 効果文：タイミングを札にして、本文と分ける
