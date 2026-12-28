@@ -68,7 +68,7 @@ SD04:{name:'加賀美ハヤト',cls:'ステラ',tag:'エンカウンター',trig
 const CARDS={};
 for(const d in DECKS){DECKS[d].main=[];
  for(const l of DECKS[d].list.trim().split('\n')){const[n,name,type,lv,pw,col,q,fx,text]=l.split('|'),no=d+'-'+n;
-  CARDS[no]={no,name,type,lv:+lv,pw:+pw||0,col,fx,text,cls:DECKS[d].cls,tags:DECKS[d].tag?[DECKS[d].tag]:[]};
+  CARDS[no]={no,name,type,lv:+lv,pw:+pw||0,col,fx,text,rar:+q===2?'SDR':'N',cls:DECKS[d].cls,tags:DECKS[d].tag?[DECKS[d].tag]:[]};
   for(let i=0;i<+q;i++)DECKS[d].main.push(no)}}
 // タグ（公式カード検索で照合済み）。名前ごとに共通、イベントとステージは個別。
 const TAGS={静凛:'JK ミッドナイト',月ノ美兎:'囚人 JK',樋口楓:'JK 生徒会',筋肉愛:'JK ミッドナイト',圧:'JK 生徒会','NEVER GLOW UP':'JK',

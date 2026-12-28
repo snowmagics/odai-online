@@ -62,7 +62,7 @@ $('mkroom').onclick=make;$('inroom').onclick=()=>enter($('rc').value.trim());$('
 $('back').onclick=()=>enter(N.store.get('nn-room'));
 $('cplink').onclick=()=>{const l=location.origin+location.pathname+'#'+cur.code;navigator.clipboard.writeText(l).then(()=>$('cplink').textContent='コピーしました',()=>{$('lst').textContent=l});setTimeout(()=>$('cplink').textContent='招待リンクをコピー',2500)};
 $('seats').onclick=e=>{const b=e.target.closest('[data-take]');if(!b)return;const i=+b.dataset.take,old=cur.d.p[i];tx(d=>{if(d.p[i]!==old||d.p.includes(ME))return;d.p[i]=ME;d.n[i]=myName();return d})};
-for(const i of['new','mk']){const f=$(i).onclick;$(i).onclick=()=>{leave();f()}}
+for(const i of['new','mk','ownb']){const f=$(i).onclick;$(i).onclick=()=>{leave();f()}}
 N.home=()=>{const r=N.store.get('nn-room');$('back').hidden=!r||!!cur;if(r)$('back').textContent=`部屋 ${r} に戻る`};N.home();
 function route(){const h=location.hash.slice(1).toUpperCase();if(/^[A-Z0-9]{5}$/.test(h)&&cur?.code!==h)enter(h)}
 addEventListener('hashchange',route);

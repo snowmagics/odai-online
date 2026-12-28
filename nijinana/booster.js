@@ -130,9 +130,12 @@ Object.assign(TAGS,{剣持刀也:'囚人 弾丸 メメント','でびでび・�
 椎名唯華:'オカルト ゲーマー 囚人 伝説 バンド',赤羽葉子:'オカルト ゲーマー バンド',早瀬走:'フラワー B級',舞元啓介:'勝負師 益荒男',社築:'いつメン 音ゲーマー 家族 カードゲーマー クリエイター','レイン・パターソン':'アイドルダンス 勝負師 楽園 ロックオン',赤羽葉子のこわいはなし:'オカルト ゲーマー バンド',憑依バトル:'オカルト ゲーマー 囚人 伝説 バンド',霊の導き:'オカルト ゲーマー 囚人 伝説 バンド',勝負師の祈り:'勝負師 益荒男',虹の怪異:'オカルト ゲーマー バンド',早撃ち:'アイドルダンス 勝負師 楽園 ロックオン',必中必殺:'オカルト ゲーマー 囚人 伝説 バンド',熱き勝負師たち:'勝負師',
 皇れお:'学園','リゼ・ヘルエスタ':'カーニバル クリエイター',卯月コウ:'クリエイター 少年魂',篠宮ゆの:'学園',城瀬いすみ:'学園',花籠つばさ:'学園',学園の校章:'学園',皇女の威光:'カーニバル クリエイター',学園の保健室:'学園','Rainy Day':'カーニバル クリエイター',
 石神のぞみ:'特異性','アルス・アルマル':'ちる ミッドナイト ロックオン',倉持めると:'特異性',獅子堂あかり:'特異性',葉山舞鈴:'ミッドナイト',魔使マオ:'クリエイター 組織 Brown',手品の準備:'エンカウンター クリエイター 伝説 ミッドナイト Brown',大敗:'勝負師',掴み取るためのステージ:'特異性',マジックステージ:'エンカウンター クリエイター 伝説 ミッドナイト Brown',おせき班:'Brown',さくゆい:'ゲーマー バンド'});
+// レアリティ。ここに無いブースターのカードはN。スターターは2枚入りがSDR、4枚入りがN（cards.js）
+const RORD=['CH','IO','SR','R','SDR','N'],BPR={CH:'001 002 031 032 061 062 091 092 121 122',IO:'123 124 125 126',SR:'008 015 016 019 035 039 040 043 066 068 072 078 085 095 104 108 115',R:'003 011 012 021 023 026 028 033 038 045 048 049 052 063 073 079 088 097 100 103 107 110 112'};
+const bpRar=n=>Object.keys(BPR).find(r=>BPR[r].split(' ').includes(n))||'N';
 for(const l of BP.trim().split('\n')){const[n,name,type,cls,lv,pw,col,fx,lim,text]=l.split('|'),no='BP01-'+n,C=type==='C';
- CARDS[no]={no,name,type,lv:C?'':+lv,pw:+pw||0,col:C?'':col,trig:C?col:'',fx,lim:lim||'',text:text.replace('/トリガー','\nトリガー').replace(/^\n/,''),cls,tags:(TAGS[name]||'').split(' ').filter(Boolean)}}
-for(const d in DECKS)CARDS[d+'-001']={no:d+'-001',name:DECKS[d].name,type:'C',lv:'',pw:0,col:'',trig:DECKS[d].trig,fx:'',lim:'',text:DECKS[d].text,cls:DECKS[d].cls,tags:TAGS[DECKS[d].name].split(' ')};
+ CARDS[no]={no,name,type,lv:C?'':+lv,pw:+pw||0,col:C?'':col,trig:C?col:'',fx,rar:bpRar(n),lim:lim||'',text:text.replace('/トリガー','\nトリガー').replace(/^\n/,''),cls,tags:(TAGS[name]||'').split(' ').filter(Boolean)}}
+for(const d in DECKS)CARDS[d+'-001']={no:d+'-001',name:DECKS[d].name,type:'C',lv:'',pw:0,col:'',trig:DECKS[d].trig,fx:'',rar:'CH',lim:'',text:DECKS[d].text,cls:DECKS[d].cls,tags:TAGS[DECKS[d].name].split(' ')};
 for(const n of['SD01-006','SD02-010','SD02-016','SD03-002','SD04-010'])CARDS[n].lim='同じ#';
 // ---- 構築ルール
 function legal(no,ch){const d=CARDS[no],h=CARDS[ch];if(d.type==='C'||!h.cls.split('/').includes(d.cls))return false;const l=d.lim||'';
