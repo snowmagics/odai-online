@@ -135,7 +135,7 @@ const chLi=(k,o,mark)=>`<div class="li2">${chIm(k,`data-ch="${k}" ${o?'data-own=
 // マイデッキ一覧。lst＝一覧を表示中（同期の内容を差し替えてよい画面かの判定にも使う）
 let lst=false;const backH='<p class="bk"><button class="b" data-a="list">← マイデッキに戻る</button></p>';
 function mylist(){clearTimeout(tm);lst=true;D=null;del=0;view('build');$('bt').textContent='マイデッキ';
- $('bd').innerHTML=`<p class="ld">${decks.length?'デッキを押すと編集できます。':'まだデッキがありません。「＋」を押して、最初のデッキを作りましょう。'}</p><div class="decks">${decks.map(d=>{const n=nOf(d.m),ok=!deckErrors(d.ch,d.m).length;return`<div class="dk"><button data-e="my:${d.id}">${tin('my:'+d.id,`${n}/50枚・<strong class="${ok?'dok':'dng'}">${ok?'完成':'未完成'}</strong>${d.own?'<br>所持カードだけ':''}`)}</button><button class="ed" data-dup="${d.id}" aria-label="${esc(d.name)}を複製">複製</button></div>`}).join('')}<div class="dk add nw ${decks.length?'':'first'}"><button data-a="new"><i aria-hidden="true">＋</i><b>新しいデッキ</b></button></div></div>`}
+ $('bd').innerHTML=`<p class="ld">${decks.length?'デッキを押すと編集できます。':'まだデッキがありません。「＋」を押して、最初のデッキを作りましょう。'}</p><div class="decks">${decks.map(d=>{const n=nOf(d.m),ok=!deckErrors(d.ch,d.m).length;return`<div class="dk"><button data-e="my:${d.id}">${tin('my:'+d.id,`${n}/50枚・<strong class="${ok?'dok':'dng'}">${ok?'完成':'未完成'}</strong>${d.own?'<br>所持カードだけ':''}`)}</button><span class="ops"><button class="ed" data-dup="${d.id}" aria-label="${esc(d.name)}を複製">複製</button><button class="ed delb" data-del="${d.id}" aria-label="${esc(d.name)}を削除">削除</button></span></div>`}).join('')}<div class="dk add nw ${decks.length?'':'first'}"><button data-a="new"><i aria-hidden="true">＋</i><b>新しいデッキ</b></button></div></div>`}
 function dup(id){const i=decks.findIndex(d=>d.id===id);if(i<0)return;const s=decks[i],t=' のコピー',c={...s,id:uid(),name:s.name.slice(0,30-t.length)+t,m:{...s.m}};decks.splice(i+1,0,c);saveD();const y=scrollY;mylist();scrollTo(0,y);document.querySelector(`[data-e="my:${c.id}"]`)?.focus()}
 // only＝所持カードのタブから来た時。所持チャンネルだけを出す
 function edit(id,only){lst=false;last=null;del=0;flt={q:'',inn:false,f:newF()};view('build');
@@ -165,7 +165,12 @@ function pool(){const q=flt.q.trim().replace('＃','#'),l=Object.keys(CARDS).fil
 function chg(){saveD();$('hd').innerHTML='';stat();pool()}
 async function sim(){if(busy)return;const d={ch:D.ch,name:D.name,main:mainOf(D.m)},id=D.id;busy=1;stat();const res=[];for(const k of ks){let w=0;for(let i=0;i<5;i++){w+=simulate(d,k,40,i*4001+17)*40;await new Promise(r=>setTimeout(r));if(D?.id!==id||$('build').hidden){busy=0;if(D&&!$('build').hidden)stat();return}$('out').textContent=`対戦中… ${res.length*200+i*40+40}/800`}res.push(w/200)}
  const a=res.reduce((x,y)=>x+y,0)/4;busy=0;stat();$('out').textContent=`スターター4種に800戦：勝率 約${Math.round(a*100)}%（誤差±4%くらい）。${ks.map((k,i)=>`${DECKS[k].name} ${Math.round(res[i]*100)}%`).join('、')}。${last?.id===id?`前回は${Math.round(last.a*100)}%でした。`:''}CPUの腕前での目安です。`;last={id,a}}
-$('build').onclick=e=>{const b=e.target.closest('[data-e],[data-dup],[data-ch],[data-a],[data-add],[data-dec]');if(!b)return;const d=b.dataset;if(d.e){edit(d.e);return}if(d.dup){dup(d.dup);return}
+let delId=null,delTm=0;
+$('build').onclick=e=>{const b=e.target.closest('[data-e],[data-dup],[data-del],[data-ch],[data-a],[data-add],[data-dec]');if(!b)return;const d=b.dataset;
+ if(d.del){if(delId!==d.del){delId=d.del;for(const x of document.querySelectorAll('[data-del]'))x.textContent='削除';b.textContent='本当に削除？';clearTimeout(delTm);delTm=setTimeout(()=>{delId=null;if(b.isConnected)b.textContent='削除'},5000);return}
+  decks=decks.filter(x=>x.id!==d.del);saveD();if(my==='my:'+d.del)my='SD04';delId=null;mylist();return}
+ if(delId){delId=null;for(const x of document.querySelectorAll('[data-del]'))x.textContent='削除'}
+ if(d.e){edit(d.e);return}if(d.dup){dup(d.dup);return}
  if(d.ch){D={id:uid(),name:CARDS[d.ch].name+'デッキ',ch:d.ch,m:{},...(d.own?{own:1}:{})};decks.push(D);saveD();bdraw();scrollTo(0,0);return}
  if(d.add){if((D.m[d.add]||0)<maxOf(d.add,capD()))D.m[d.add]=(D.m[d.add]||0)+1;chg();return}
  if(d.dec){if(--D.m[d.dec]<=0)delete D.m[d.dec];chg();return}
