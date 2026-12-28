@@ -31,7 +31,7 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;
 <main id="start">
 <h2>どのデッキで練習する？</h2>
 <div class="set"><label for="myd">使うデッキ<select id="myd"></select></label><label for="opd">相手のデッキ<select id="opd"></select></label><label for="lv">CPU<select id="lv"><option value="2">ふつう</option><option value="1">やさしい</option></select></label><label for="fst">先攻・後攻<select id="fst"><option value="r">ランダム</option><option value="0">先攻</option><option value="1">後攻</option></select></label><button class="b go" id="go">対戦を始める</button><button class="b" id="resume" hidden>続きから</button></div>
-<section id="online" hidden><h3>友達とオンライン対戦</h3><div class="set"><label for="nm">あなたの名前<input id="nm" maxlength="12" autocomplete="off" placeholder="ななし"></label><button class="b go" id="mkroom">部屋を作る</button><label for="rc">部屋番号<input id="rc" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="5文字"></label><button class="b" id="inroom">部屋に入る</button><button class="b" id="back" hidden></button></div><p id="onst" aria-live="polite"></p></section>
+<section id="online" hidden><h3>友達とオンライン対戦</h3><div class="set"><label for="nm">あなたの名前<input id="nm" maxlength="12" autocomplete="off" placeholder="ななし"></label><label class="ck" for="spc"><input type="checkbox" id="spc">観戦を許可する</label><button class="b go" id="mkroom">部屋を作る</button><label for="rc">部屋番号<input id="rc" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="5文字"></label><button class="b" id="inroom">部屋に入る</button><button class="b" id="inspec">観戦する</button><button class="b" id="back" hidden></button></div><p id="onst" aria-live="polite"></p></section>
 <div class="imgb"><button class="b" id="imgs">カード画像を読み込む</button><span id="imst" aria-live="polite"></span></div>
 <h3>自分のデッキ</h3><div class="decks" id="mydeck"></div><h3>スターター</h3><div class="decks" id="stdeck"></div><h3>ブースターの見本（自動で組んだ例）</h3><div class="decks" id="exdeck"></div>
 <p style="font-size:14px;color:var(--sub);max-width:70ch;margin-top:26px">ファンが作った非公式の練習用です。ANYCOLOR・タカラトミーとは関係ありません。カードの効果文は練習用に書き直した要約なので、正式な文面は実物や公式サイトで確認してください。</p>
@@ -51,6 +51,8 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;
 .c.img{padding:0}.c.img .n,.c.img .f{display:none}.c.img .t{background:#0b1e2bd9;color:#fff;padding:0 4px;font-size:14px;line-height:1.35}.c.img .p{margin-top:auto;background:#0b1e2bd9;color:#fff;text-align:center;line-height:1.35}.c.C.img .t{display:none}.c.C.img{background-size:contain;background-repeat:no-repeat}.c.E{background-color:light-dark(#ffe0ea,#5a2740)}.c.S{background-color:light-dark(#dff5df,#24523a)}
 .c.rest{rotate:90deg;scale:.71}.c.can{outline:3px solid var(--hot);outline-offset:1px}.c.sel{translate:0 -8px;box-shadow:0 0 0 5px var(--hot)}.c.hint{box-shadow:0 0 0 6px #ffd400}.c.back{background:repeating-linear-gradient(135deg,var(--R) 0 9px,var(--O) 0 18px,var(--Y) 0 27px,var(--G) 0 36px,var(--B) 0 45px,var(--I) 0 54px,var(--V) 0 63px)}
 .up{color:var(--hot)}#hand{display:flex;gap:6px;overflow-x:auto;padding:12px 4px 8px}
+/* 観戦：裏向きの手札 */
+.hb{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-height:36px;margin:4px 0;grid-column:1/-1}.hb .c{--w:24px;border-width:1px;border-radius:4px;padding:0}
 .zone{display:flex;gap:8px;align-items:end;font-size:13px;font-weight:700}.zone>div{width:min(var(--w),64px)}.zone .c{--w:min(16.4vw,64px);font-size:10px}
 aside{position:sticky;top:8px;align-self:start;display:grid;gap:10px;max-height:calc(100vh - 190px);grid-template-rows:auto minmax(120px,1fr)}
 #det{background:var(--card);border-radius:18px;padding:14px}#det h3{font-size:20px}#det p{margin:6px 0;font-size:17px;line-height:1.6}#det img.wide{float:none;display:block;width:100%;max-width:240px;margin:0 0 10px}#det img:not(.wide){width:104px;float:right;margin:0 0 8px 10px;border-radius:8px}
@@ -106,7 +108,7 @@ dialog{border:0;border-radius:20px;width:min(860px,94vw);max-height:88vh;backgro
 </style>
 <main id="own" hidden><h2>所持カード</h2><div id="od"></div></main>
 <style>
-#online[hidden],#lobby[hidden]{display:none}#online{background:var(--mine);border-radius:20px;padding:14px 16px;margin-top:22px}#start #online h3{margin:0}#online .set{margin-top:8px}#online input,#lobby select{min-height:44px;width:150px;font:inherit;font-size:16px;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:4px 10px}#rc{text-transform:uppercase}#onst{margin:8px 0 0;font-size:14px;font-weight:700}
+#online[hidden],#lobby[hidden]{display:none}#online{background:var(--mine);border-radius:20px;padding:14px 16px;margin-top:22px}#start #online h3{margin:0}#online .set{margin-top:8px}#online input,#lobby select{min-height:44px;width:150px;font:inherit;font-size:16px;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:4px 10px}#online .ck{display:flex}#online .ck input{width:20px;height:20px;min-height:0;padding:0}#rc{text-transform:uppercase}#onst{margin:8px 0 0;font-size:14px;font-weight:700}
 #lobby{max-width:720px;margin:auto;padding:4px 16px 60px}#lobby h2{font-size:30px;margin:8px 0}#code2{font-size:clamp(44px,13vw,72px);font-weight:800;letter-spacing:.08em;line-height:1.1}.seat{background:var(--card);border-radius:16px;padding:12px 16px;margin:10px 0;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.seat b{font-size:19px}.seat span{font-size:15px}.seat .ok{color:var(--hot);font-weight:700;margin-left:auto}#lobby select{width:min(320px,100%)}#lobby .row2{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0}#lobby label{display:grid;font-size:14px;font-weight:700}
 </style>
 <style>
@@ -119,7 +121,7 @@ header{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;paddin
 /* 開始画面 */
 #start{padding:2px 12px 40px}#start h2{font-size:22px;margin:8px 0 4px}#start h3{font-size:17px;margin-top:20px}
 .set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}.set>*{grid-column:1/-1}.set>label[for=lv],.set>label[for=fst]{grid-column:auto}.set select{width:100%;min-height:48px}.set .b{min-height:48px}#go{min-height:58px;border-radius:29px;font-size:19px}.cho b{font-size:19px;min-height:0;line-height:1.3}
-#online{padding:12px;margin-top:18px}#online input{width:100%;min-height:48px}#mkroom{margin-bottom:8px}.imgb .b{width:100%}
+#online{padding:12px;margin-top:18px}#online input{width:100%;min-height:48px}#mkroom{margin-bottom:8px}#inroom,#inspec{grid-column:auto}.imgb .b{width:100%}
 .decks{gap:8px;margin:8px 0}.dk{border-width:3px;border-radius:14px}.dk>button{padding:6px 6px 2px;gap:4px;font-size:12px;line-height:1.4;border-radius:11px}.dk b{font-size:15px}.tp{gap:4px}.dk .ed{padding:4px 6px;font-size:13px}.chi{border-radius:8px}
 /* 所持カード */
 #own,#build,#lobby{padding:2px 12px 48px}#own h2,#build h2,#lobby h2{font-size:22px;margin:6px 0 8px}#own h3,#build h3{font-size:16px}#own h3{margin:12px 0 6px}
@@ -147,12 +149,12 @@ dialog{width:calc(100vw - 16px);max-width:none;max-height:90vh;max-height:90dvh;
 #lobby .b{min-height:48px}#lobby .row2>*{flex:1 1 100%}#lobby select{width:100%;min-height:48px}.seat{padding:10px 12px}
 }
 </style>
-<main id="lobby" hidden><h2>対戦部屋</h2><p id="lst" aria-live="polite"></p><div id="code2"></div><div class="row2"><button class="b" id="cplink">招待リンクをコピー</button><button class="b" id="outroom">部屋を出る</button></div><div id="seats"></div><div class="row2" id="mydk"><label for="ldk">使うデッキ<select id="ldk"></select></label><button class="b go" id="ready">このデッキで準備完了</button></div></main>
+<main id="lobby" hidden><h2>対戦部屋</h2><p id="lst" aria-live="polite"></p><div id="code2"></div><div class="row2"><button class="b" id="cplink">招待リンクをコピー</button><button class="b" id="cpspec" hidden>観戦リンクをコピー</button><button class="b" id="outroom">部屋を出る</button></div><p id="spn" aria-live="polite" hidden></p><div id="seats"></div><div class="row2" id="mydk"><label for="ldk">使うデッキ<select id="ldk"></select></label><button class="b go" id="ready">このデッキで準備完了</button></div></main>
 <dialog id="dlg"><div class="hd"><h2 id="dt"></h2><button class="b" id="dx">閉じる</button></div><div id="db"></div></dialog>
 <input type="file" id="file" accept="image/*" multiple hidden>
-<script src="cards.js?v=5"></script><script src="booster.js?v=5"></script><script src="engine.js?v=4"></script><script src="effects.js?v=4"></script><script src="ai.js?v=4"></script><script src="decks.js?v=5"></script><script src="own.js?v=2"></script><script src="filter.js?v=1"></script><script src="ui.js?v=10"></script>
+<script src="cards.js?v=5"></script><script src="booster.js?v=5"></script><script src="engine.js?v=4"></script><script src="effects.js?v=4"></script><script src="ai.js?v=4"></script><script src="decks.js?v=5"></script><script src="own.js?v=2"></script><script src="filter.js?v=1"></script><script src="spec.js?v=1"></script><script src="ui.js?v=11"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="../firebase-config.js"></script><script src="sync.js?v=2"></script><script src="online.js?v=6"></script>
+<script src="../firebase-config.js"></script><script src="sync.js?v=2"></script><script src="online.js?v=7"></script>
 </body></html>

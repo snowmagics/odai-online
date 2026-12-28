@@ -16,7 +16,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // チャンネル画像。画像を読み込み直した時は redraw() が data-im を見て差し替える
 const imIn=no=>img[no]||COLC[no]?`<img src="${img[no]||COLC[no].im}" alt="" loading="lazy" onerror="this.remove()">`:'',chIm=(no,at='')=>`<span class="chi" data-im="${no}" ${at}>${imIn(no)}</span>`;
 const tin=(id,sub)=>{const d=raw(id),c=CARDS[d.ch];return`${chIm(d.ch)}<b>${esc(d.name)}</b><span class="tp"><span>${d.name===c.name?'':`<span>${c.name}</span>`}<strong>${c.cls}</strong></span>${arc(d.m)}</span>${sub?`<span>${sub}</span>`:''}`};
-const view=v=>{for(const i of['start','game','build','lobby','own'])$(i).hidden=i!==v;$('act').hidden=v!=='game';$('undo').hidden=$('hint').hidden=v!=='game';scrollTo(0,0);window.NNsync?.flush()};
+const view=v=>{for(const i of['start','game','build','lobby','own'])$(i).hidden=i!==v;$('act').hidden=v!=='game';$('undo').hidden=$('hint').hidden=v!=='game'||!!net?.spec;scrollTo(0,0);window.NNsync?.flush()};
 function start(){clearTimeout(tm);me=0;net=null;view('start');window.NN?.home?.();if(!raw(my)||!deckOf(my))my='SD04';
  const tile=(id,sub)=>{const bad=!deckOf(id);return`<div class="dk" data-on="${id===my}"><button data-d="${id}" aria-pressed="${id===my}" ${bad?'disabled':''}>${tin(id,bad?'未完成のデッキです':sub)}</button><button class="ed" data-e="${id}">${id.startsWith('my:')?'編集する':'コピーして編集'}</button></div>`};
  $('mydeck').innerHTML=decks.map(d=>tile('my:'+d.id)).join('')+`<div class="dk add"><button data-new="1"><b>新しいデッキを作る</b><span>スターターや見本から、または空から組めます</span></button></div>`;
@@ -42,24 +42,24 @@ function loop(){clearTimeout(tm);draw();if(net||!g.req||g.req.p===me)return;
   if(['main','action','react'].includes(r.kind)&&t.why&&r.opts[t.a[0]]?.v!=='end')notes.push({at:g.log.length,t:t.why});put(t.a)},slow?800:200)}
 function lastMine(){const t=new Game(o),who=[];for(const a of rec){who.push(t.req.p);t.answer(a)}return who.lastIndexOf(me)}
 function undo(){if(net){net.undo();return}clearTimeout(tm);const i=lastMine();if(i<0)return;replay(rec.slice(0,i));store.set('nn-game2',{o,lvl,rec});focus=null;loop()}
-// ---- 描画
-function draw(){const foe=1-me,opn=net?net.foe():'CPU',r=g.req&&g.req.p===me&&!(net&&net.busy())?g.req:null,h=r&&(hint||one===rec.length)?think(g,r):null,ev=g.fxEv.splice(0),pop=new Set(ev.filter(e=>e.id).map(e=>e.id)),pk=ev.filter(e=>e.t==='flip'||e.t==='hit');
+// ---- 描画。観戦中（net.spec）は、手札とセットを伏せた写し（spec.js）だけを描く
+function draw(){const sp=net?.spec?pubView(g):null,P=sp?sp.p:g.p,pw=c=>sp?c.pw:g.pw(c),foe=1-me,opn=net?net.foe():'CPU',r=g.req&&g.req.p===me&&!(net&&net.busy())?g.req:null,h=r&&(hint||one===rec.length)?think(g,r):null,ev=g.fxEv.splice(0),pop=new Set(ev.filter(e=>e.id).map(e=>e.id)),pk=ev.filter(e=>e.t==='flip'||e.t==='hit');
  const idx={};r?.opts.forEach((x,i)=>{const k=x.card?'c'+x.card:x.color!=null?'k'+x.p+x.color:x.ch!=null?'ch'+x.ch:'b'+i;(idx[k]??=[]).push(i)});
  const mark=k=>{const a=idx[k];return a?`can ${a.some(i=>sel.includes(i))?'sel':''} ${h&&a.some(i=>h.a.includes(i))?'hint':''}`:''};
- const card=c=>face(c.no,`${c.rest?'rest':''} ${mark('c'+c.id)} ${pop.has(c.id)?'pop':''} ${focus===c.id&&!mark('c'+c.id).includes('sel')?'':''}`,`data-c="${c.id}"`,g.pw(c));
- const slot=c=>c?`<div class="slot">${card(c)}<span class="${c.mod?'up':''}">${T3(g.pw(c))}</span>${c.frz||c.mute||c.noBlk||c.allc?`<br><small>${c.allc?'全色':c.frz?'起きない':c.noAtk?'動けない':c.mute?'コール不可':'ブロック不可'}</small>`:''}</div>`:'<div class="slot e"></div>';
- const zone=(x,p)=>`<div class="zone"><div>チャンネル${face(x.ch,mark('ch'+p),`data-ch="${p}"`)}${x.under.length?`下${x.under.length}枚`:''}</div><div>ステージ${x.stage?card(x.stage)+(x.stage.under.length?`下${x.stage.under.length}枚`:''):'<div class="c" style="border-style:dashed;background:none"></div>'}</div><div>セット${x.set?(p===foe?'<div class="c back"></div>':card(x.set)):'<div class="c" style="border-style:dashed;background:none"></div>'}</div></div>`;
- const line=(x,p)=>`<div class="clr"><span>${p===foe?'相手':'自分'}の色</span>${x.line.map((c,i)=>`<button class="k ${mark('k'+p+i)} ${pk.some(e=>e.p===p&&e.c===c.c)?'pop':''}" data-k="${p}${i}" style="${c.up?`background:var(--${c.c})`:''}" aria-label="${c.up?CN[c.c]:'裏の色'}">${c.up?CN[c.c]:'？'}</button>`).join('')}<span class="niji"><span>にじエリア ${x.niji.length}/7</span>${[...COLS].map(k=>`<i style="${x.niji.includes(k)?`background:var(--${k});border-color:transparent`:''}"></i>`).join('')}</span></div>`;
- const bar=(x,p)=>`<div class="bar"><b>${p===foe?esc(opn):'あなた'}：${esc(x.name)}</b>${p===foe?`<span>手札 ${x.hand.length}</span>`:''}<span>デッキ ${x.deck.length}</span><button data-log="${p}">ログ ${x.log.length}</button>${g.act===p&&!g.over&&g.turn?`<span class="up">ターン${g.turn} ${g.phase}</span>`:''}</div>`;
- const fld=x=>`<div class="row">${[0,1,2,3,4].map(i=>slot(x.field[i])).join('')}</div>`;const a=g.p[me],b=g.p[foe],sc=$('hand')?.scrollLeft||0;
- $('op').innerHTML=bar(b,foe)+zone(b,foe)+fld(b)+line(b,foe);
- $('me').innerHTML=line(a,me)+fld(a)+`<div id="hand">${a.hand.map(card).join('')}</div>`+zone(a,me)+bar(a,me);$('hand').scrollLeft=sc;
+ const card=c=>face(c.no,`${c.rest?'rest':''} ${mark('c'+c.id)} ${pop.has(c.id)?'pop':''} ${focus===c.id&&!mark('c'+c.id).includes('sel')?'':''}`,`data-c="${c.id}"`,pw(c));
+ const slot=c=>c?`<div class="slot">${card(c)}<span class="${c.mod?'up':''}">${T3(pw(c))}</span>${c.frz||c.mute||c.noBlk||c.allc?`<br><small>${c.allc?'全色':c.frz?'起きない':c.noAtk?'動けない':c.mute?'コール不可':'ブロック不可'}</small>`:''}</div>`:'<div class="slot e"></div>';
+ const zone=(x,p)=>`<div class="zone"><div>チャンネル${face(x.ch,mark('ch'+p),`data-ch="${p}"`)}${x.under.length?`下${x.under.length}枚`:''}</div><div>ステージ${x.stage?card(x.stage)+(x.stage.under.length?`下${x.stage.under.length}枚`:''):'<div class="c" style="border-style:dashed;background:none"></div>'}</div><div>セット${sp?(x.set?'1枚':'0枚'):''}${x.set?(sp||p===foe?'<div class="c back"></div>':card(x.set)):'<div class="c" style="border-style:dashed;background:none"></div>'}</div></div>`;
+ const line=(x,p)=>`<div class="clr"><span>${sp?'':p===foe?'相手の':'自分の'}色</span>${x.line.map((c,i)=>`<button class="k ${mark('k'+p+i)} ${pk.some(e=>e.p===p&&e.c===c.c)?'pop':''}" data-k="${p}${i}" style="${c.up?`background:var(--${c.c})`:''}" aria-label="${c.up?CN[c.c]:'裏の色'}">${c.up?CN[c.c]:'？'}</button>`).join('')}<span class="niji"><span>にじエリア ${x.niji.length}/7</span>${[...COLS].map(k=>`<i style="${x.niji.includes(k)?`background:var(--${k});border-color:transparent`:''}"></i>`).join('')}</span></div>`;
+ const bar=(x,p)=>`<div class="bar"><b>${sp?esc(who(p)):p===foe?esc(opn):'あなた'}：${esc(x.name)}</b>${sp||p===foe?`<span>手札 ${x.hand.length}</span>`:''}<span>デッキ ${x.deck.length}</span><button data-log="${p}">ログ ${x.log.length}</button>${g.act===p&&!g.over&&g.turn?`<span class="up">ターン${g.turn} ${g.phase}</span>`:''}</div>`;
+ const fld=x=>`<div class="row">${[0,1,2,3,4].map(i=>slot(x.field[i])).join('')}</div>`;const backs=x=>`<div class="hb" role="img" aria-label="手札 ${x.hand.length}枚（裏向き）">${'<i class="c back"></i>'.repeat(x.hand.length)}</div>`,a=P[me],b=P[foe],sc=$('hand')?.scrollLeft||0;
+ $('op').setAttribute('aria-label',sp?who(foe):'相手');$('me').setAttribute('aria-label',sp?who(me):'自分');$('op').innerHTML=bar(b,foe)+(sp?backs(b):'')+zone(b,foe)+fld(b)+line(b,foe);
+ $('me').innerHTML=line(a,me)+fld(a)+(sp?backs(a):`<div id="hand">${a.hand.map(card).join('')}</div>`)+zone(a,me)+bar(a,me);if(!sp)$('hand').scrollLeft=sc;
  // 行動欄
- $('last').textContent=g.log.slice(-2).map(l=>(l.g?`${CARDS[l.g.no].name}［${l.g.why}］`:'')+ltxt(l.t)).join('　→　');const vis=new Set([...a.hand,...a.field,...b.field,a.stage,a.set].filter(Boolean).map(c=>c.id)),B=$('btns');B.innerHTML='';
+ const wn=net?.watch()||0;$('last').textContent=(wn?`観戦中 ${wn}人 ｜ `:'')+(sp||g).log.slice(-2).map(l=>(l.g?`${CARDS[l.g.no].name}［${l.g.why}］`:'')+ltxt(l.t)).join('　→　');const vis=new Set([...a.hand,...a.field,...b.field,a.stage,a.set].filter(Boolean).map(c=>c.id)),B=$('btns');B.innerHTML='';
  const btn=(t,f,go,dis)=>{const e=document.createElement('button');e.className='b'+(go?' go':'');e.textContent=t;e.disabled=!!dis;e.onclick=f;B.append(e)};
  $('tray').innerHTML=r?(r.show?(u=>r.show.map(no=>{const q=r.opts.findIndex((x,i)=>x.c?.no===no&&!u.has(i));if(q>=0)u.add(q);return q>=0?card(r.opts[q].c):face(no,'',`data-no="${no}" style="opacity:.55"`)}))(new Set).join(''):r.opts.filter(x=>x.card&&!vis.has(x.card)).map(x=>card(x.c)).join('')):'';
  $('why').textContent=h?`おすすめ：${h.a.map(i=>lab(r,i)).join('、')||'選ばない'}。${h.why}`:'';
- if(g.over){$('msg').textContent=(g.over.w===me?'あなたの勝ち！ ':opn+'の勝ち。')+g.over.why;if(net)net.end(btn);else{btn('同じ配りでもう一度',()=>begin(o,lvl,[]),1);btn('新しい対戦',start);btn('最後の1手を戻す',undo)}}
+ if(g.over){$('msg').textContent=(sp?who(g.over.w)+'の勝ち！ ':g.over.w===me?'あなたの勝ち！ ':opn+'の勝ち。')+g.over.why;if(net)net.end(btn);else{btn('同じ配りでもう一度',()=>begin(o,lvl,[]),1);btn('新しい対戦',start);btn('最後の1手を戻す',undo)}}
  else if(!r)$('msg').textContent=net?net.wait():'CPUが考えています…';
  else{$('msg').textContent=r.prompt+(r.max>1?`（${r.kind==='cost'?sel.reduce((s,i)=>s+r.w[i],0)+'/'+r.need:sel.length+'/'+r.max}）${r.kind==='order'?sel.map((i,n)=>`${n+1}.${CARDS[r.opts[i].c.no].name}`).join(' '):''}`:'');
   if(r.kind==='main'||r.kind==='action'){const s=r.opts[sel[0]];if(s)for(const i of idx[s.card?'c'+s.card:'ch'+s.ch]){const x=r.opts[i];btn(x.v==='play'?`使う（コスト${CARDS[x.c.no].lv}枚）`:x.v==='call'?`カラーコール（当たる確率${Math.round(hitP(g,x.c,me)*100)}%）`:x.label,()=>put([i]),1)}}
@@ -69,14 +69,14 @@ function draw(){const foe=1-me,opn=net?net.foe():'CPU',r=g.req&&g.req.p===me&&!(
  if(net)net.bar(btn);$('undo').disabled=!rec.length||!!(net&&net.busy());$('hint').setAttribute('aria-pressed',hint);$('hint').textContent=hint?'おすすめ：表示中':'おすすめ';
  detail();drawLog()}
 // ---- 対戦の記録：カードと効果ごとにまとめる
-let lopen='',llen=-1;const who=p=>p===me?'あなた':net?net.foe():'相手';
+let lopen='',llen=-1;const who=p=>net?.spec?net.name(p):p===me?'あなた':net?net.foe():'相手';
 const cnm=no=>{const d=CARDS[no];return d.name+(d.lv===''?'':` Lv${d.lv}`)};
 const ltxt=t=>t.replace(/\{\{P:(\d)\}\}/g,(m,p)=>who(+p)).replace(/\{\{c:(\w)\}\}/g,(m,c)=>CN[c]).replace(/\{\{([\w-]+)\}\}/g,(m,n)=>CARDS[n]?cnm(n):m);
 const lhtm=(t,key)=>{let k=0;return esc(t).replace(/\{\{P:(\d)\}\}/g,(m,p)=>`<b>${esc(who(+p))}</b>`).replace(/\{\{c:(\w)\}\}/g,(m,c)=>`<i class="chip" style="background:var(--${c})">${CN[c]}</i>`).replace(/\{\{([\w-]+)\}\}/g,(m,n)=>CARDS[n]?lchip(n,key+'.'+k++):m)};
 const lchip=(no,id)=>`<button class="lc" data-l="${id}" data-n="${no}" aria-expanded="${lopen===id+':'+no}">${cnm(no)}</button>`;
 const lcard=id=>lopen.startsWith(id+'.')||lopen.startsWith(id+':')?(d=>`<div class="lk"><b>${d.name}</b>${stH(d)}${fxH(d)}</div>`)(CARDS[lopen.split(':')[1]]):'';
 function drawLog(){let h='',cur=null,n=0;const seen=new Set,box=$('log'),end=box.scrollHeight-box.scrollTop-box.clientHeight<40,close=()=>{if(cur)h+='</div>';cur=null};
- g.log.forEach((l,i)=>{const id=l.g?.id;let why='';while(notes[n]&&notes[n].at<=i)why+=`<div class="why">CPUの理由：${esc(notes[n++].t)}</div>`;
+ (net?.spec?pubLog(g.log):g.log).forEach((l,i)=>{const id=l.g?.id;let why='';while(notes[n]&&notes[n].at<=i)why+=`<div class="why">CPUの理由：${esc(notes[n++].t)}</div>`;
   if(!id){close();h+=why+`<div class="${l.k==='turn'||l.k==='over'?l.k:'ln '+(l.p===me?'my':'')}">${l.k==='turn'||l.k==='over'?'':`<span class="wh2">${esc(who(l.p))}</span>`}${lhtm(l.t,i)}</div>${lcard(i)}`;return}
   if(cur!==id){close();cur=id;const f=!seen.has(id);seen.add(id);h+=`<div class="lg ${l.g.p===me?'my':''}"><div class="lh"><span class="wh2">${esc(who(l.g.p))}</span>${lchip(l.g.no,'g'+i)}<span class="tm">${l.g.why}${f?'':'（続き）'}</span></div>${lcard('g'+i)}`}
   h+=why+`<div class="ls ${l.k}">${lhtm(l.t,i)}</div>${lcard(i)}`});close();
@@ -91,10 +91,10 @@ fxH=d=>!d.text?'<p class="fx none">効果なし</p>':d.text.split('\n').map(l=>{
 stH=d=>`<div class="sth">${d.type==='C'?'<b class="lvb">チャンネル</b>':`<b class="lvb">Lv${d.lv}</b>`}${d.type==='L'?`<b class="pwb">${T3(d.pw)}</b>${chips(d.col)||'<span>色なし</span>'}`:d.type==='C'?`<span>${d.cls}</span>`:`<span>${TY[d.type]}</span>`}</div>`,
 subH=(no,d)=>`<p class="sbt">${no}　レアリティ ${d.rar}${d.tags.length?'　#'+d.tags.join(' #'):''}</p>${d.lim?`<p class="sbt lm">${limT(d.lim)}</p>`:''}`,
 info=no=>{const d=CARDS[no];return`<h3>${d.name}</h3>${stH(d)}${fxH(d)}${subH(no,d)}`};
-function detail(){const no=typeof focus==='string'?focus:focus?g.p.flatMap(x=>[...x.hand,...x.field,...x.log,...x.deck,x.set,x.stage]).find(c=>c?.id===focus)?.no:g.p[me].ch;$('sel').innerHTML=focus&&no?`<b>${CARDS[no].name}</b>${stH(CARDS[no])}${fxH(CARDS[no])}`:'';if(!no)return;$('det').innerHTML=(img[no]?`<img src="${img[no]}" alt="" onerror="this.remove()" class="${CARDS[no].type==='C'?'wide':''}">`:'')+info(no)+`<button class="b" data-img="${no}" style="background:var(--bg);font-size:14px">${img[no]?'画像を変える':'手元の写真をつける'}</button>`}
+function detail(){const no=typeof focus==='string'?focus:focus?(net?.spec?pubView(g):g).p.flatMap(x=>[...x.hand,...x.field,...x.log,...x.deck,x.set,x.stage]).find(c=>c?.id===focus)?.no:g.p[me].ch;$('sel').innerHTML=focus&&no?`<b>${CARDS[no].name}</b>${stH(CARDS[no])}${fxH(CARDS[no])}`:'';if(!no)return;$('det').innerHTML=(img[no]?`<img src="${img[no]}" alt="" onerror="this.remove()" class="${CARDS[no].type==='C'?'wide':''}">`:'')+info(no)+(net?.spec?'':`<button class="b" data-img="${no}" style="background:var(--bg);font-size:14px">${img[no]?'画像を変える':'手元の写真をつける'}</button>`)}
 function tap(e){const b=e.target.closest('[data-c],[data-k],[data-ch],[data-log],[data-img],[data-no]');if(!b)return;const d=b.dataset,r=g?.req?.p===me&&!(net&&net.busy())?g.req:null;
  if(d.img){pickNo=d.img;$('file').multiple=false;$('file').accept='image/*';$('file').click();return}
- if(d.log!=null){const x=g.p[+d.log];show(`${+d.log!==me?(net?net.foe():'CPU'):'あなた'}のログ（${x.log.length}枚）`,[...x.log].reverse().map(c=>c.no));return}
+ if(d.log!=null){const x=g.p[+d.log];show(`${net?.spec?who(+d.log):+d.log!==me?(net?net.foe():'CPU'):'あなた'}のログ（${x.log.length}枚）`,[...x.log].reverse().map(c=>c.no));return}
  if(d.no){focus=d.no;detail();return}
  if(d.k){const i=r?.opts.findIndex(x=>x.color!=null&&d.k===''+x.p+x.color);if(i>=0)put([i]);return}
  if(d.c&&g.p[1-me].set?.id===+d.c)return;focus=d.ch!=null?g.p[+d.ch].ch:+d.c;const i=r?r.opts.findIndex(x=>d.ch!=null?x.ch===+d.ch:x.card===+d.c):-1;
