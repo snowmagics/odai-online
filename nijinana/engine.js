@@ -5,7 +5,7 @@ class Over extends Error{}
 // 記録の印を普通の文字に戻す（選択の案内文用）
 const plain=t=>String(t).replace(/\{\{([\w-]+)\}\}/g,(m,n)=>CARDS[n]?CARDS[n].name+(CARDS[n].lv===''?'':`(Lv${CARDS[n].lv})`):m);
 class Game{
- constructor(o){this.o=o;this.s=o.seed>>>0;this.turn=0;this.log=[];this.q=[];this.nid=1;this.over=null;this.phase='準備';this.fxEv=[];this.paid=[]; // paid＝今使っているカードのコストにした札（画面の目印用）
+ constructor(o){this.o=o;this.s=o.seed>>>0;this.turn=0;this.log=[];this.q=[];this.nid=1;this.over=null;this.phase='準備';this.fxEv=[];this.paid=[]; // paid＝今使っているカードのコストにした札（画面の目印用）。fxEv＝画面の演出用。観戦にも出るので、カード番号は場に出た・使った公開カードだけを入れる
   this.p=[0,1].map(i=>({i,...(d=>typeof d==='string'?{ch:d+'-001',name:DECKS[d].name}:{ch:d.ch,name:d.name})(o.decks[i]),calls:0,hand:[],field:[],set:null,stage:null,log:[],niji:[],once:{},under:[],turns:0,
    deck:this.shuf((typeof o.decks[i]==='string'?DECKS[o.decks[i]].main:o.decks[i].main).map(no=>this.mk(no,i))),line:this.shuf([...COLS]).map(c=>({c,up:false}))}));
   this.g=this.main();this.req=null;this.step()}
@@ -83,14 +83,14 @@ class Game{
   const f=CARDS[c.no].fx;if(UP[f])this.push(p,()=>UP[f].call(this,c,p,1-p),'タテになった時',c.no)}
  *enter(c,rest=false){const x=this.p[c.o];
   if(x.field.length>=5){const t=yield*this.pick(c.o,'over5','フィールドは5枚まで。ログに置くライバーを選ぶ',x.field);this.toLog(t);this.say(c.o,`${this.nm(t)}をログに置いて場所を空けた`)}
-  this.out(c);this.clean(c);c.rest=rest;c.born=this.turn;x.field.push(c);this.fxEv.push({t:'enter',id:c.id});
+  this.out(c);this.clean(c);c.rest=rest;c.born=this.turn;x.field.push(c);this.fxEv.push({t:'enter',id:c.id,p:c.o,no:c.no,ef:!(this.src?.no===c.no&&this.src.why==='ライバーを登場')});
   this.say(c.o,this.src?.no===c.no&&this.src.why==='ライバーを登場'?'登場した':`${this.nm(c)}が${rest?'ヨコで':''}登場`);const f=CARDS[c.no].fx;if(ENTER[f])this.push(c.o,()=>ENTER[f].call(this,c,c.o,1-c.o),'登場時',c.no,1);
   if(x.ch==='BP01-122'&&!x.once.ch&&CARDS[c.no].lv>=5&&CARDS[c.no].tags.includes('ゲーマー')){x.once.ch=1;const p=c.o;this.push(p,function*(){const k=x.deck[x.deck.length-1];this.mill(p);const d=CARDS[k.no];if(d.type==='L'&&['笹木咲','椎名唯華'].includes(d.name)&&(yield*this.yes(p,`${this.nm(k)}を手札に加える？`,1))){this.out(k);x.hand.push(k);this.say(p,`${this.nm(k)}を手札に加えた`)}}.bind(this),'Lv5以上の#ゲーマーが登場した時',x.ch)}}
  *revive(p,prompt,f,rest=false,min=0){const t=yield*this.pick(p,'revive',prompt,this.p[p].log.filter(c=>CARDS[c.no].type==='L'&&f(CARDS[c.no])),min);if(t)yield*this.enter(t,rest)}
  // ---- カラーコール
  *judge(c,p,sp,down){const e=1-p,cc=this.col(c);const r=yield*this.ask(p,'color',`${sp?'SPコール':'カラーコール'}：相手の色を1枚選ぶ（${this.nm(c)}の色：${[...cc].map(k=>CN[k]).join('・')||'なし'}）`,
    this.p[e].line.map((k,i)=>({color:i,p:e,c:k})).filter(k=>!down||!k.c.up),1,1,{src:c.id,cc});if(!r[0])return false;
-  const k=r[0].c;this.up(e,k);const ok=cc.includes(k.c);
+  const k=r[0].c;this.up(e,k);const ok=cc.includes(k.c);this.fxEv.push({t:'judge',p,no:c.no,c:k.c,ok,sp:!!sp});
   if(ok){this.p[e].line.splice(this.p[e].line.indexOf(k),1);this.p[e].niji.push(k.c);this.fxEv.push({t:'hit',p:e,c:k.c});this.say(p,`${sp?'SPコール':'カラーコール'}成功！ {{c:${k.c}}}が{{P:${e}}}のにじエリアへ（${this.p[e].niji.length}/7）`,'hit')}
   else this.say(p,`${sp?'SPコール':'カラーコール'}失敗。${this.nm(c)}は{{c:${k.c}}}を持たない`,'miss');
   this.rule();return ok}
@@ -133,11 +133,11 @@ class Game{
   if(t)yield*this.enter(t,true);this.bottom(p,top.filter(k=>k!==t));this.rule()}
  *attack(a){yield*this.as(a.o,a.no,'攻撃',this.attack2(a));yield*this.check()}
  *attack2(a){const e=1-a.o;let d=yield*this.pick(a.o,'target',`${this.nm(a)} ${this.pw(a)}：攻撃する相手を選ぶ`,this.p[e].field.filter(c=>c.rest),1,{src:a.id});
-  a.rest=true;this.say(a.o,`${this.nm(d)}を攻撃`,'act');for(const k of this.p[e].field)if(CARDS[k.no].fx==='b013'&&!k.once.g&&CARDS[d.no].name!=='鷹宮リオン'){k.once.g=1;d.bmod+=1000;this.note(e,k.no,'味方が攻撃された時',`${this.nm(d)}をこのバトル中+1000`)}
+  a.rest=true;this.fxEv.push({t:'atk',p:a.o,no:a.no,d:d.no});this.say(a.o,`${this.nm(d)}を攻撃`,'act');for(const k of this.p[e].field)if(CARDS[k.no].fx==='b013'&&!k.once.g&&CARDS[d.no].name!=='鷹宮リオン'){k.once.g=1;d.bmod+=1000;this.note(e,k.no,'味方が攻撃された時',`${this.nm(d)}をこのバトル中+1000`)}
   const b=yield*this.react(e,'attack',a,d);if(b){d.bmod=0;if(b==='stop')return;d=b}
   this.byAtk=true;yield*this.battle(a,d);this.byAtk=false}
  *call(c){yield*this.as(c.o,c.no,'カラーコール',this.call2(c));yield*this.check()}
- *call2(c){const p=c.o,e=1-p;c.rest=true;this.p[p].calls++;
+ *call2(c){const p=c.o,e=1-p;c.rest=true;this.p[p].calls++;this.fxEv.push({t:'call',p,no:c.no});
   if(this.p[p].ch==='BP01-091'&&!this.p[p].once.ch&&CARDS[c.no].lv===2&&CARDS[c.no].tags.includes('特異性')){this.p[p].once.ch=1;yield*this.as(p,this.p[p].ch,'Lv2の#特異性がカラーコールした時',this.flip(e,p))}
   const b=yield*this.react(e,'call',c);if(b){if(b!=='stop'){this.byAtk=false;yield*this.battle(c,b)}return}
   if(yield*this.judge(c,p)){const x=this.p[p],f=CARDS[c.no].fx;if(CALLOK[f])this.push(p,()=>CALLOK[f].call(this,c,p,e),'カラーコール成功時',c.no);
@@ -155,7 +155,7 @@ class Game{
   if(d.lv){const pool=[...x.hand,...x.field].filter(k=>k!==c),w=pool.map(k=>this.wt(k,c)),two=w.includes(2),ok=a=>{const t=a.reduce((s,i)=>s+w[i],0);return t>=d.lv&&a.every(i=>t-w[i]<d.lv)},
     r=yield*this.ask(p,'cost',`${d.name}(Lv${d.lv})のコスト：手札かフィールドから${d.lv}枚${two?'分':''}選ぶ`,pool.map(k=>({card:k.id,c:k})),two?1:d.lv,d.lv,{src:c.id,cancel:true,w,need:d.lv,...(two?{ok,all:true}:{})});
    this.paid=r.flatMap(k=>[k.c.id,...k.c.under.map(u=>u.id)]);for(const k of r)this.toLog(k.c);this.say(p,`コスト：${r.map(k=>this.nm(k.c)).join(' ')}`,'cost')}
-  this.fxEv.push({t:'use',p,no:c.no});if(d.type==='L')yield*this.enter(c);
+  this.fxEv.push({t:'use',p,no:c.no,to:c.id});if(d.type==='L')yield*this.enter(c);
   else if(d.type==='S')this.stageIn(p,c);
   else{this.toLog(c);const n=this.log.length;yield*EVENT[d.fx].call(this,p,1-p,c);if(this.log.length===n)this.say(p,'何も起きなかった（対象なし、または使わなかった）','none')}}
  *stageAct(p){yield*this.as(p,this.p[p].stage.no,'起動メイン',this.stage2(p),1);yield*this.check()}
