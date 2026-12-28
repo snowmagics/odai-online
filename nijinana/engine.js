@@ -2,10 +2,12 @@
 // 1手戻す＝記録を短くして再生。オンライン化＝この記録を2人で共有する。
 const COLS='ROYGBIV',CN={R:'赤',O:'橙',Y:'黄',G:'緑',B:'青',I:'藍',V:'紫'};
 class Over extends Error{}
+// 効果ではない見出し。イベントは、コストを払って使った時に別に知らせる
+const NOFX=['ライバーを登場','ステージを使用','イベントを使用','イベント','攻撃','カラーコール'];
 // 記録の印を普通の文字に戻す（選択の案内文用）
 const plain=t=>String(t).replace(/\{\{([\w-]+)\}\}/g,(m,n)=>CARDS[n]?CARDS[n].name+(CARDS[n].lv===''?'':`(Lv${CARDS[n].lv})`):m);
 class Game{
- constructor(o){this.o=o;this.s=o.seed>>>0;this.turn=0;this.log=[];this.q=[];this.nid=1;this.over=null;this.phase='準備';this.fxEv=[];this.paid=[]; // paid＝今使っているカードのコストにした札（画面の目印用）。fxEv＝画面の演出用。観戦にも出るので、カード番号は場に出た・使った公開カードだけを入れる
+ constructor(o){this.o=o;this.s=o.seed>>>0;this.turn=0;this.log=[];this.q=[];this.nid=1;this.over=null;this.phase='準備';this.fxEv=[];this.paid=[]; // paid＝今使っているカードのコストにした札（画面の目印用）。fxEv＝画面の演出用。観戦にも出るので、カード番号は場に出た・使った・発動した公開カードだけを入れる
   this.p=[0,1].map(i=>({i,...(d=>typeof d==='string'?{ch:d+'-001',name:DECKS[d].name}:{ch:d.ch,name:d.name})(o.decks[i]),calls:0,hand:[],field:[],set:null,stage:null,log:[],niji:[],once:{},under:[],turns:0,
    deck:this.shuf((typeof o.decks[i]==='string'?DECKS[o.decks[i]].main:o.decks[i].main).map(no=>this.mk(no,i))),line:this.shuf([...COLS]).map(c=>({c,up:false}))}));
   this.g=this.main();this.req=null;this.step()}
@@ -17,9 +19,11 @@ class Game{
   if(!Array.isArray(a)||(r.ok?!r.ok(a):a.length<r.min||a.length>r.max)||new Set(a).size!==a.length||a.some(i=>!r.opts[i]))throw Error('不正な選択');
   this.step(a)}
  // 記録。{{カード番号}} {{c:色}} {{P:席}} は画面側でカード名・色・あなた/相手に変える。g＝何のカードの何の効果か
- say(p,t,k=''){this.log.push({p,t,k,turn:this.turn,g:this.src||null})}
- *as(p,no,why,gen,loud){const o=this.src,n=this.log.length;this.src={id:this.gid=(this.gid||0)+1,p,no,why};const v=yield*gen;if(loud&&this.log.length===n)this.say(p,'何も起きなかった（対象なし、または使わなかった）','none');this.src=o;return v}
- note(p,no,why,t,k){const o=this.src;this.src={id:this.gid=(this.gid||0)+1,p,no,why};this.say(p,t,k);this.src=o}
+ say(p,t,k=''){const s=this.src;if(k==='none'){if(s?.ev)s.ev.none=true}else if(s?.lazy)this.fxUp();this.log.push({p,t,k,turn:this.turn,g:s||null})}
+ // 効果の発動を画面に知らせる。lazy＝条件を満たさず終わることがある効果。最初の記録が出た時に知らせる。ev.none＝何も起きなかった
+ fxUp(){const s=this.src;s.lazy=false;this.fxEv.push(s.ev={t:'fx',p:s.p,no:s.no,why:s.why})}
+ *as(p,no,why,gen,loud){const o=this.src,n=this.log.length;this.src={id:this.gid=(this.gid||0)+1,p,no,why,lazy:!NOFX.includes(why)};if(loud&&this.src.lazy)this.fxUp();const v=yield*gen;if(loud&&this.log.length===n)this.say(p,'何も起きなかった（対象なし、または使わなかった）','none');this.src=o;return v}
+ note(p,no,why,t,k){const o=this.src;this.src={id:this.gid=(this.gid||0)+1,p,no,why,lazy:true};this.say(p,t,k);this.src=o}
  nm(c){return `{{${c.no}}}`}
  col(c){return c.allc?COLS:CARDS[c.no].col}
  pw(c){let v=CARDS[c.no].pw+c.mod+c.bmod;const f=this.p[c.o].field;if(!f.includes(c))return v;const d=CARDS[c.no],T=d.tags.includes('特異性');
@@ -54,7 +58,7 @@ class Game{
  *arrange(p,cs,both=true){if(!cs.length)return;let a=cs;if(cs.length>1)a=(yield*this.ask(p,'order','並べ替え：上に置きたい順に選ぶ',cs.map(c=>({card:c.id,c})),cs.length,cs.length,{all:true,show:cs.map(c=>c.no)})).map(k=>k.c);
   let w=0;if(both)w=(yield*this.ask(p,'where','どこに置く？',[{label:'デッキの上',v:0},{label:'デッキの下',v:1}],1,1,{cs:a}))[0].v;
   for(const c of a){this.out(c);this.clean(c)}if(w)this.p[p].deck.unshift(...[...a].reverse());else this.p[p].deck.push(...[...a].reverse())}
- *fire(p,c){yield*this.as(p,c.no,'イベント',(function*(){this.fxEv.push({t:'use',p,no:c.no});this.say(p,'効果で発動','act');yield*EVENT[CARDS[c.no].fx].call(this,p,1-p,c)}).call(this))}
+ *fire(p,c){yield*this.as(p,c.no,'イベント',(function*(){this.fxEv.push({t:'use',p,no:c.no});this.fxUp();this.say(p,'効果で発動','act');yield*EVENT[CARDS[c.no].fx].call(this,p,1-p,c)}).call(this))}
  *spin(p){const x=this.p[p];this.shuf(x.deck);const c=x.deck[x.deck.length-1];this.mill(p);const d=CARDS[c.no];if(d.type==='E'&&d.tags.includes('ゲーマー')){yield*this.fire(p,c);return null}return c}
  bottom(p,cs){for(const c of cs){this.out(c);const u=c.under;c.under=[];this.clean(c);this.p[p].deck.unshift(c,...u)}}
  mill(p){const c=this.p[p].deck.pop();this.p[p].log.push(c);this.say(p,`デッキの上の${this.nm(c)}をログに置いた`);this.rule()}
@@ -157,7 +161,7 @@ class Game{
    this.paid=r.flatMap(k=>[k.c.id,...k.c.under.map(u=>u.id)]);for(const k of r)this.toLog(k.c);this.say(p,`コスト：${r.map(k=>this.nm(k.c)).join(' ')}`,'cost')}
   this.fxEv.push({t:'use',p,no:c.no,to:c.id});if(d.type==='L')yield*this.enter(c);
   else if(d.type==='S')this.stageIn(p,c);
-  else{this.toLog(c);const n=this.log.length;yield*EVENT[d.fx].call(this,p,1-p,c);if(this.log.length===n)this.say(p,'何も起きなかった（対象なし、または使わなかった）','none')}}
+  else{this.toLog(c);this.fxUp();const n=this.log.length;yield*EVENT[d.fx].call(this,p,1-p,c);if(this.log.length===n)this.say(p,'何も起きなかった（対象なし、または使わなかった）','none')}}
  *stageAct(p){yield*this.as(p,this.p[p].stage.no,'起動メイン',this.stage2(p),1);yield*this.check()}
  *stage2(p){const x=this.p[p],s=x.stage;s.once.a=1;const f=CARDS[s.no].fx;
   if(STG[f])yield*STG[f].call(this,p,s);

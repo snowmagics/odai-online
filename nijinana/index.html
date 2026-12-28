@@ -25,7 +25,7 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;
 .dk{border:4px solid transparent;border-radius:18px;background:var(--card);display:flex;flex-direction:column}.dk>button{border:0;background:none;text-align:left;padding:10px 10px 4px;display:flex;flex-direction:column;gap:5px;font-weight:500;font-size:14px;flex:1;border-radius:14px}.dk>button:disabled{opacity:.6}.dk b{font-size:18px;line-height:1.2}.dk .ops{display:flex}.dk .ops .ed{flex:1;text-align:center}.dk .ed{flex:none;font-weight:700;text-decoration:underline;min-height:44px;padding:8px 14px;color:var(--hot)}.dk[data-on=true]{border-color:var(--hot)}.dk.add{background:none;border:3px dashed var(--ink);justify-content:center}#start h3{font-size:20px;margin:26px 0 0}.imgb{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:18px;font-size:14px}.ld{margin:4px 0;font-size:15px}.cho{margin:0;font-size:14px;font-weight:700;display:grid}.cho b{font-size:22px;min-height:44px;display:grid;align-items:center}
 .arc{width:45%;flex:none;display:block}.chi{display:block;width:100%;aspect-ratio:320/229;border-radius:10px;overflow:hidden;background:var(--bg)}.chi img{display:block;width:100%;height:100%;object-fit:cover}.dk b{overflow-wrap:anywhere}.tp{display:flex;gap:8px;align-items:center;justify-content:space-between}.tp>span{flex:1;display:grid;gap:2px;line-height:1.3;overflow-wrap:anywhere}.tp strong{font-weight:800;color:var(--sub)}.set{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:18px}.set label{display:grid;font-size:14px;font-weight:700;gap:3px}.set select{min-height:44px;font-size:16px;border:0;border-radius:12px;padding:0 10px;background:var(--card)}
 </style>
-<header><h1>にじなな練習卓</h1><button class="b" id="undo">1手戻す</button><button class="b" id="hint" aria-pressed="false">おすすめ</button><button class="b" id="mk">マイデッキ</button><button class="b" id="ownb">所持カード</button><button class="b" id="cards">カード一覧</button><button class="b" id="rules">遊び方</button><button class="b" id="new">新しい対戦</button></header>
+<header><h1>にじなな練習卓</h1><button class="b" id="undo">1手戻す</button><button class="b" id="hint" aria-pressed="false">おすすめ</button><button class="b lsb" id="lgb" aria-pressed="false">ログ</button><button class="b lsb" id="hm" aria-expanded="false" aria-label="メニュー">≡</button><button class="b" id="mk">マイデッキ</button><button class="b" id="ownb">所持カード</button><button class="b" id="cards">カード一覧</button><button class="b" id="rules">遊び方</button><button class="b" id="new">新しい対戦</button></header>
 <button id="syline" hidden></button>
 <p id="synote" role="status" hidden></p>
 <main id="start">
@@ -47,7 +47,7 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;
 .c{position:relative;display:flex;flex-direction:column;width:var(--w);height:calc(var(--w)*1.4);border-radius:8px;border:2px solid var(--ink);background:var(--card);padding:3px 4px;overflow:hidden;text-align:left;font-size:clamp(10px,2.9vw,13px);line-height:1.2;font-weight:700;transition:rotate .25s,translate .15s;background-size:cover;background-position:center;flex:none}
 .c .t{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800}.c .n{margin-top:2px;overflow-wrap:anywhere}.c .f{margin-top:auto;font-size:.88em;color:var(--sub)}.c .p{font-size:clamp(13px,3.6vw,17px);font-weight:800}.dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:end}.dots i{width:clamp(7px,2vw,10px);height:clamp(7px,2vw,10px);border-radius:50%}
 .c.img{padding:0}.c.img .n,.c.img .f{display:none}.c.img .t{background:#0b1e2bd9;color:#fff;padding:0 4px;font-size:14px;line-height:1.35}.c.img .p{margin-top:auto;background:#0b1e2bd9;color:#fff;text-align:center;line-height:1.35}.c.C.img .t{display:none}.c.C.img{background-size:contain;background-repeat:no-repeat}.c.E{background-color:light-dark(#ffe0ea,#5a2740)}.c.S{background-color:light-dark(#dff5df,#24523a)}
-.c.rest{rotate:90deg;scale:.71}.c.can{outline:3px solid var(--hot);outline-offset:1px}.c.sel{translate:0 -8px;box-shadow:0 0 0 5px var(--hot)}.c.hint{box-shadow:0 0 0 6px #ffd400}.c.back{background:repeating-linear-gradient(135deg,var(--R) 0 9px,var(--O) 0 18px,var(--Y) 0 27px,var(--G) 0 36px,var(--B) 0 45px,var(--I) 0 54px,var(--V) 0 63px)}
+.c.rest{rotate:90deg;scale:.71}.c.can{outline:3px solid var(--hot);outline-offset:1px}.c.sel{translate:0 -8px;box-shadow:0 0 0 5px var(--hot)}.c.hint{box-shadow:0 0 0 6px #ffd400}.c.back{background:url(cards/back-main.jpg) center/cover no-repeat,repeating-linear-gradient(135deg,var(--R) 0 9px,var(--O) 0 18px,var(--Y) 0 27px,var(--G) 0 36px,var(--B) 0 45px,var(--I) 0 54px,var(--V) 0 63px)}
 .up{color:var(--hot)}#hand{display:flex;gap:6px;overflow-x:auto;padding:12px 4px 8px}
 /* 観戦：裏向きの手札 */
 .hb{display:flex;justify-content:center;min-height:36px;margin:4px 0}.hb .c{border-width:1px;border-radius:4px;padding:0}
@@ -68,11 +68,11 @@ dialog{border:0;border-radius:20px;width:min(860px,94vw);max-height:88vh;backgro
 @media(max-width:980px){#sel:not(:empty){display:block}#hand{padding:10px 4px 6px}.slot{font-size:13px;line-height:1.3}}
 </style>
 <main id="game" hidden>
-<div><div id="phb"><b id="pht"></b><ol id="phl" aria-label="フェーズ"></ol><button class="b" id="d3" aria-pressed="false" aria-label="3D表示">3D</button></div><div class="side op" id="ob"></div><div id="persp"><div id="tbl"><section class="side op mat" id="op" aria-label="相手"></section><section class="side me mat" id="me" aria-label="自分"></section></div></div><div class="side me" id="mb"></div></div>
+<div><div id="phb"><b id="pht"></b><ol id="phl" aria-label="フェーズ"></ol><button class="b" id="d3" aria-pressed="false" aria-label="3D表示">3D</button><button class="b" id="fxb" aria-pressed="true" aria-label="演出を出す">演出</button></div><div class="side op" id="ob"></div><div id="persp"><div id="tbl"><section class="side op mat" id="op" aria-label="相手"></section><section class="side me mat" id="me" aria-label="自分"></section></div></div><div class="side me" id="mb"></div></div>
 <aside><div id="det"></div><div id="log" aria-label="対戦の記録"></div></aside>
 </main>
-<div id="ban" aria-hidden="true"></div><div id="cine" aria-hidden="true"></div>
-<div id="act" hidden><div><div id="last"></div><div id="msg" aria-live="polite"></div><div id="why"></div><div id="sel"></div><div id="tray"></div><div id="btns"></div></div></div>
+<div id="ban" aria-hidden="true"></div><div id="cine" aria-hidden="true"></div><div id="fxt" aria-hidden="true"></div>
+<div id="act" hidden><div><div id="last"></div><div id="msg" aria-live="polite"></div><div id="why"></div><div id="sel"></div><div id="tray"></div><div id="kx"></div><div id="btns"></div></div></div>
 <style>
 #build{max-width:1240px;margin:auto;padding:4px 16px 60px}#build[hidden],#start[hidden]{display:none}#build h2{font-size:30px;margin:8px 0 14px}#build h3{font-size:18px}.chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:24px}.li2{background:var(--card);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start}.li2 .chi{cursor:pointer}.sho{border:2px solid var(--hot);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}.sho ul{margin:4px 0 6px;padding-left:20px}.sho .b{font-size:14px}.li2 .b{background:var(--hot);color:var(--onhot);display:flex;gap:10px;align-items:center}.li2 small{font-weight:500}.chn{margin:10px 0 0}.chn>.c{--w:80px;margin-bottom:8px;cursor:default}.cc{margin-top:8px;font-size:14px}.cc summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;text-decoration:underline}.cc p{margin:6px 0}
 #build input:not([type=checkbox]),#build select,#build textarea{font:inherit;font-size:16px;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:4px 10px;width:100%}#build textarea{margin:8px 0}
@@ -137,8 +137,8 @@ dialog{border:0;border-radius:20px;width:min(860px,94vw);max-height:88vh;backgro
 .t3 #tbl .side{background:#0f1d3a99;border:1px solid #c9a24a80}.t3 #tbl .side.me{background:#3a4f7566}
 .t3 #op .c{rotate:180deg}.t3 #op .c.rest{rotate:270deg}.t3 #op .c.sel::after{rotate:180deg}.t3 #op .c.rest.sel::after{rotate:90deg}
 .t3 #op .c:not(.sel,.hint,.land){box-shadow:0 -3px 0 #0005,0 -7px 9px #0005}.t3 #op .c.rest:not(.sel,.hint,.land){box-shadow:-3px 0 0 #0005,-7px 0 9px #0005}
-/* カラーラインの裏の色はどれも同じ虹色 */
-.t3 #tbl .k{border-color:#e8eefc}.k.kb{background:linear-gradient(135deg,var(--R),var(--O),var(--Y),var(--G),var(--B),var(--I),var(--V));text-shadow:0 0 3px #000,0 1px 2px #000}
+/* カラーラインの裏の色はどれも同じ公式の裏面。読み込めない時は、下の虹色が見える */
+.t3 #tbl .k{border-color:#e8eefc}.k.kb{padding-left:4px;text-align:left;background:url(cards/back-color.jpg) 50% 45%/cover no-repeat,linear-gradient(135deg,var(--R),var(--O),var(--Y),var(--G),var(--B),var(--I),var(--V));text-shadow:0 0 3px #000,0 1px 2px #000}
 /* 裏向きの手札は扇状に重ねる。相手側は上下逆の扇 */
 .hb{padding:4px 0 14px}.hb .c{--w:30px;margin-right:calc(var(--p) - 30px);rotate:var(--r);translate:0 var(--y);box-shadow:-1px 1px 3px #0007}.hb .c:last-child{margin-right:0}
 #ob .hb{padding:14px 0 4px}#ob .hb .c{rotate:calc(var(--r)*-1);translate:0 calc(var(--y)*-1)}
@@ -173,6 +173,8 @@ dialog{border:0;border-radius:20px;width:min(860px,94vw);max-height:88vh;backgro
 .c.ez,.t3 #tbl .c.ez.ez{border-style:dashed;border-color:var(--line);background:none;box-shadow:none}
 .cn{position:absolute;left:50%;bottom:3px;translate:-50% 0;min-width:24px;padding:0 5px;border-radius:9px;background:#0b1526e6;color:#fff;font-size:13px;line-height:18px;text-align:center;pointer-events:none}
 .c.db{align-items:center;justify-content:center;background:#0c0e14;border-color:#d9dfeb}.c.db i{font-style:normal;font-size:10px;line-height:1.2;font-weight:800;text-align:center;margin-bottom:14px;color:transparent;background:linear-gradient(90deg,var(--R),var(--O),var(--Y),var(--G),var(--B),var(--V));-webkit-background-clip:text;background-clip:text}
+/* デッキの裏面画像。読み込めない時は、下の「にじなな」の文字が見える */
+.c.db::before{content:"";position:absolute;inset:0;background:url(cards/back-main.jpg) center/cover no-repeat}
 /* 山の厚み。3Dの奥側はカードごと180度回っているので、影の向きを逆にする */
 .pl .c:not(.ez),.t3 #tbl .pl .c:not(.ez,.sel,.hint,.land){box-shadow:0 var(--t) 0 #aeb8c8,0 calc(var(--t) + 1px) 0 #12293a}.t3 #tbl #op .pl .c:not(.ez){box-shadow:0 calc(var(--t)*-1) 0 #aeb8c8,0 calc(var(--t)*-1 - 1px) 0 #12293a}
 .sn{margin-top:auto;padding:0 2px;border-radius:3px;background:#0b1526e6;color:#fff;font-size:9px;line-height:1.2;max-height:2.4em;overflow:hidden;overflow-wrap:anywhere}
@@ -222,10 +224,99 @@ dialog{width:calc(100vw - 16px);max-width:none;max-height:90vh;max-height:90dvh;
 #lobby .b{min-height:48px}#lobby .row2>*{flex:1 1 100%}#lobby select{width:100%;min-height:48px}.seat{padding:10px 12px}
 }
 </style>
+<style>
+/* ---- 直近の出来事、効果のテロップ、演出ボタン */
+#fxb{flex:none;min-height:40px;padding:4px 14px;font-size:14px}#fxb[aria-pressed=true]{background:var(--hot);color:var(--onhot)}.lsb,#kx{display:none}
+#last{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}#last .lt{margin-right:6px;padding:0 7px;border-radius:6px;background:var(--ink);color:var(--card)}#last .lt.my{background:var(--gold);color:#2b1c00}#last .lp{color:var(--sub);font-size:.92em}
+/* クリックは下に通す。左寄せの金＝自分、右寄せの赤＝相手。下の位置と右の余白は ui.js が操作欄に合わせる */
+#fxt{position:fixed;left:0;z-index:8;display:none;padding:0 8px;pointer-events:none}#fxt.on{display:flex}#fxt.foe{justify-content:flex-end}#fxt.tp{top:calc(64px + env(safe-area-inset-top))}
+.fxc{display:flex;gap:9px;align-items:center;max-width:min(430px,92%);padding:6px 11px 6px 7px;border-radius:12px;background:#0b1526f2;color:#fff;border:2px solid var(--fc);box-shadow:0 5px 16px #0007;line-height:1.35;animation:fxi .18s}#fxt.my{--fc:var(--gold)}#fxt.foe{--fc:#e8383d}@keyframes fxi{from{opacity:0;translate:0 8px}}
+.fxc>i{flex:none;width:44px;height:62px;border-radius:5px;background:#24405c center/cover no-repeat}.fxc>i.C{width:66px;height:47px}.fxc b{display:block;font-size:15px;font-weight:800}.fxc b small{margin-right:7px;padding:0 7px;border-radius:6px;background:var(--fc);color:#fff;font-size:12px}#fxt.my .fxc b small{color:#2b1c00}.fxc span{display:block;font-size:12px;font-weight:800;color:#ffb13b}
+.fxc p{margin:0;font-size:13px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#fxt.cho .fxc{padding:4px 9px 4px 5px;gap:7px}#fxt.cho .fxc>i{width:30px;height:42px}#fxt.cho .fxc>i.C{width:45px;height:32px}#fxt.cho .fxc b{font-size:13px}#fxt.cho .fxc p{font-size:12px;-webkit-line-clamp:1}
+/* ---- 横向きスマホの対戦画面（html.play＝対戦中）。左に盤面、右に上から：ボタン列、ターンとフェーズ、相手の情報、操作欄、手札
+   --lw＝盤面のカードの幅。画面の高さ（カード5.32枚分＋余白）と、右の操作欄に226pxを残した幅の、小さい方に合わせる */
+@media(orientation:landscape) and (max-height:500px){
+html.play{--H:100vh;--sl:max(4px,env(safe-area-inset-left));--sr:max(6px,env(safe-area-inset-right));--sb:max(3px,env(safe-area-inset-bottom));--lw:min(calc((var(--H) - 107px - var(--sb))/5.32),calc((100vw - var(--sl) - var(--sr) - 272px)/6.8),80px);--bw:calc(var(--lw)*6.8 + 40px);--px:calc(var(--sl) + var(--bw) + 6px);--hw:clamp(44px,calc(var(--H)*.15),62px);--hh:calc(var(--hw)*1.4 + 20px);overflow:hidden;overscroll-behavior:none}
+@supports(height:100dvh){html.play{--H:100dvh}}
+.play body{height:var(--H);overflow:hidden;padding:0}.play #syline,.play #synote,.play header h1{display:none}
+.play header{position:fixed;top:3px;left:var(--px);right:var(--sr);z-index:9;display:flex;flex-wrap:nowrap;gap:4px;margin:0;padding:0;max-width:none;border-radius:12px;background:var(--bg)}
+.play header .b{display:none;flex:1 1 auto;min-height:32px;padding:0 5px;border-radius:10px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.play header :is(#undo,#hint,#lgb,#hm):not([hidden]){display:block}.play header [aria-pressed=true]{background:var(--hot);color:var(--onhot)}
+.play.mno header{flex-wrap:wrap;padding:5px;box-shadow:0 6px 20px #0007}.play.mno header .b:not([hidden]){display:block;flex:1 1 30%;min-height:40px}
+.play #game{position:fixed;inset:0;display:grid;grid-template-columns:var(--bw) minmax(0,1fr);grid-template-rows:32px 28px 17px minmax(0,1fr) var(--hh);gap:2px 6px;max-width:none;margin:0;padding:3px var(--sr) var(--sb) var(--sl)}.play #game>div:first-child{display:contents}
+.play #persp{grid-area:1/1/-1/2;align-self:center;margin:0}
+.play #phb{grid-area:2/2;position:static;flex-wrap:nowrap;gap:4px;margin:0;padding:0}.play #pht{flex:1;max-width:none;font-size:12px}.play #phl{order:0;flex:none;display:block}.play #phl li{padding:1px 8px;font-size:12px}.play #phl li:not(.now){display:none}.play #d3,.play #fxb{min-height:28px;padding:0 8px;border-radius:10px;font-size:12px}
+.play #ob,.play #mb{margin:0;padding:0 5px;border-radius:8px;overflow:hidden}.play #ob{grid-area:3/2}.play #mb{grid-area:5/2;padding:0}.play .bar{flex-wrap:nowrap;gap:0 8px;font-size:11px;line-height:17px;white-space:nowrap;overflow:hidden}.play .bar b{font-size:11px;overflow:hidden;text-overflow:ellipsis}.play .bar span{flex:none}.play #ob .hb,.play #game:not(.sp) #mb .bar{display:none}.play #mb .bar{padding:0 5px}
+.play #hand{--w:var(--hw);justify-content:flex-start;gap:5px;margin:0;padding:14px 7px 6px}
+.play #act{inset:86px var(--sr) calc(var(--sb) + var(--hh) + 2px) var(--px);max-height:none;padding:5px 8px 0;border-radius:12px;box-shadow:none;overflow-y:auto;overscroll-behavior:contain}
+.play #last{font-size:11px}.play #msg{font-size:13px;line-height:1.35}.play #why{font-size:12px}.play #sel:not(:empty){display:block;max-height:none;font-size:13px}.play #sel .fx{margin:2px 0!important;font-size:13px!important;line-height:1.45!important}.play #tray{--w:46px;padding:12px 6px 6px}
+.play #kx:not(:empty){display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}.play #kx .b{flex:1 1 38px;min-height:40px;padding:0;border-radius:10px;background:linear-gradient(135deg,var(--R),var(--O),var(--Y),var(--G),var(--B),var(--I),var(--V));color:#fff;font-size:15px;text-shadow:0 0 3px #000,0 1px 2px #000}.play #kx small{margin-right:3px;font-size:10px}.play #kx .hint{box-shadow:0 0 0 3px #ffd400}
+.play #btns{position:sticky;bottom:0;z-index:2;gap:6px;margin:4px 0 0;padding:4px 3px 6px;background:var(--card)}.play #btns .b{flex:1 1 auto;min-height:36px;padding:3px 8px;font-size:13px;line-height:1.2}.play #btns .b.go{min-height:38px;padding:3px 10px;font-size:14px}.play #btns .b.mini{flex:0 0 auto;min-height:30px;padding:2px 7px;font-size:11px}
+/* 盤面。1人分の高さは、カード2.66枚分＋43px */
+.play #tbl{--w:var(--lw);--g:3px;--kh:calc(var(--w)*.42);--kp:calc(var(--w)*.37 + 3px);width:100%;max-width:none}
+.play #tbl .mat{gap:2px;padding:2px 3px;border-radius:8px;grid-template-rows:calc(var(--w)*1.4 + 18px) calc(var(--w)*1.26 + 6px) 11px}.play #tbl #op{grid-template-rows:11px calc(var(--w)*1.26 + 6px) calc(var(--w)*1.4 + 18px)}.play #tbl .side{margin:0}.play #tbl .side+.side{margin-top:3px}
+.play .fld{padding:1px 3px;border-width:1px}.play #tbl .row{min-height:calc(var(--w)*1.4 + 13px)}.play #tbl .slot{position:relative;font-size:11px;line-height:13px}.play .slot br{display:none}.play #tbl .slot small{position:absolute;inset:auto 0 14px;display:block;border-radius:3px;background:#0b1526e6;color:#fff;font-size:9px;line-height:11px;pointer-events:none}
+.play #tbl .c{border-width:1px;font-size:9px}.play #tbl .c .t,.play #tbl .c .p{font-size:11px}.play #tbl .dots i{width:5px;height:5px}.play #tbl .zc{position:relative}.play #tbl .zl{display:none}.play #tbl .un{position:absolute;left:50%;bottom:1px;translate:-50% 0;padding:0 3px;border-radius:4px;background:#0b1526e6;color:#fff;font-size:9px;pointer-events:none}.play #tbl .cn{font-size:11px;line-height:14px}.play #tbl .k{font-size:11px}.play #tbl .niji i{height:11px;font-size:9px;line-height:11px}
+/* 3Dは傾きを弱め、枠を細くする */
+.play .t3 #persp{padding:0;border-radius:10px}.play .t3 #tbl{transform:rotateX(9deg);padding:1px;border-width:1px 1px 3px;border-radius:9px;box-shadow:none}
+/* 対戦の記録は「ログ」で盤面に重ねる */
+.play aside{display:none}.play.lgo aside{display:block;position:fixed;inset:3px auto var(--sb) var(--sl);z-index:8;width:var(--bw);max-height:none}.play #det{display:none}.play #log{height:100%;max-height:none;border-radius:12px;background:var(--bg);overscroll-behavior:contain}
+.play #ban{left:calc(var(--sl) + var(--bw)/2);max-width:var(--bw);padding:6px 16px;font-size:13px}.play #fxt{padding-left:var(--sl)}.play #fxt.tp{top:4px}.play .fxc{padding:4px 9px 4px 5px}.play .fxc>i{width:36px;height:50px}.play .fxc>i.C{width:54px;height:39px}
+}
+</style>
+<style>
+/* ---- PCの対戦画面（html.play＝対戦中）。1画面に収めて、ページはスクロールさせない。横向きスマホ（高さ500px以下）とは重ならない条件にする
+   上＝ヘッダー、中央＝盤面、右＝フェーズ・相手の情報・操作欄、下＝手札（全幅）。横長の画面では左にカードの説明とログ、それ以外では右下にログ（低い画面では「ログ」ボタンで重ねる）
+   --lw＝盤面のカードの幅。高さ（カード5.32枚分＋余白126px）と、左右の欄を除いた幅（6.8枚分＋48px）の、小さい方に合わせる */
+@media (min-width:981px) and (min-height:500.02px),(orientation:landscape) and (min-width:800px) and (min-height:500.02px){
+html.play{--H:100vh;--hd:44px;--sb:max(6px,env(safe-area-inset-bottom));--hw:clamp(60px,calc(var(--H)*.105),180px);--hh:calc(var(--hw)*1.4 + 32px);--ph:64px;--oh:98px;--pn:clamp(320px,24vw,540px);--lf:0px;--lg:0px;
+--lw:min(calc((var(--H) - var(--hd) - var(--hh) - var(--sb) - 132px)/5.32),calc((100vw - var(--pn) - var(--lf) - 88px)/6.8),200px);--bw:calc(var(--lw)*6.8 + 48px);overflow:hidden}
+@supports(height:100dvh){html.play{--H:100dvh}}
+.play body{height:var(--H);overflow:hidden;padding:0}.play #syline,.play #synote{display:none}
+.play header{position:fixed;inset:0 0 auto;z-index:9;height:var(--hd);flex-wrap:nowrap;gap:6px;max-width:none;margin:0;padding:0 10px}.play header h1{font-size:17px;white-space:nowrap}.play header .b{min-height:34px;padding:2px 12px;font-size:13px;white-space:nowrap}
+.play #game{position:fixed;inset:var(--hd) 0 0;display:grid;grid-template-columns:minmax(0,1fr) var(--pn);grid-template-rows:var(--ph) var(--oh) minmax(0,1fr) var(--lg) var(--hh);gap:6px 10px;max-width:none;margin:0;padding:0 10px var(--sb)}.play #game>div:first-child{display:contents}
+.play #persp{grid-area:1/1/5/2;place-self:center;width:var(--bw);margin:0}
+.play #phb{grid-area:1/2;position:static;flex-wrap:wrap;align-content:center;gap:4px 6px;margin:0;padding:0}.play #pht{flex:1;max-width:none}.play #phl{order:1;flex:1 0 100%}.play #phl li{padding:1px 0}.play #d3,.play #fxb{min-height:28px;padding:0 12px;font-size:13px}
+.play #ob,.play #mb{margin:0;border-radius:12px;overflow:hidden}.play #ob{grid-area:2/2;padding:2px 10px}.play #ob .bar{gap:0 12px;font-size:13px;line-height:18px}.play #ob .bar b{flex:1 0 100%;font-size:14px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.play #ob .hb{margin:0;padding:10px 0 2px}
+.play #mb{grid-area:5/1/6/-1;padding:0}.play #game:not(.sp) #mb .bar{display:none}.play #mb .bar{justify-content:center}
+.play #hand{--w:var(--hw);justify-content:safe center;gap:8px;padding:16px 10px 6px;scrollbar-width:thin}
+.play #act{inset:calc(var(--hd) + var(--ph) + var(--oh) + 12px) 10px calc(var(--sb) + var(--hh) + var(--lg) + 12px) auto;width:var(--pn);max-height:none;padding:10px 14px 0;border-radius:14px;box-shadow:none;overflow-y:auto;overscroll-behavior:contain}
+.play #msg{margin-top:4px;font-size:17px;line-height:1.45}.play #sel:not(:empty){display:block;max-height:none}
+.play #tray{--w:clamp(56px,calc(var(--H)*.08),96px);flex-wrap:wrap;gap:12px 9px;overflow:visible;padding:16px 6px 8px}.play #btns{position:sticky;bottom:0;z-index:2;margin:6px 0 0;padding:6px 5px 10px;background:var(--card)}
+/* 盤面。1人分の高さは、カード2.66枚分＋53px */
+.play #tbl{--w:var(--lw);--g:3px;--kh:calc(var(--w)*.42);--kp:calc(var(--w)*.37 + 3px);width:100%;max-width:none}
+.play #tbl .mat{gap:3px;padding:3px;border-radius:12px;grid-template-rows:calc(var(--w)*1.4 + 20px) calc(var(--w)*1.26 + 8px) 13px}.play #tbl #op{grid-template-rows:13px calc(var(--w)*1.26 + 8px) calc(var(--w)*1.4 + 20px)}.play #tbl .side{margin:0}.play #tbl .side+.side{margin-top:3px}
+.play .fld{padding:2px 4px;border-width:1px}.play #tbl .row{min-height:calc(var(--w)*1.4 + 14px)}.play #tbl .slot{position:relative;font-size:13px;line-height:14px}.play .slot br{display:none}.play #tbl .slot small{position:absolute;inset:auto 0 16px;display:block;border-radius:3px;background:#0b1526e6;color:#fff;font-size:10px;line-height:13px;pointer-events:none}
+.play #tbl .c .t,.play #tbl .c .p{font-size:max(10px,calc(var(--w)*.17))}.play #tbl .dots i{width:max(5px,calc(var(--w)*.1));height:max(5px,calc(var(--w)*.1))}.play #tbl .k{font-size:max(11px,calc(var(--w)*.17))}.play #tbl .niji i{height:13px;line-height:13px}
+.play #tbl .zc{position:relative}.play #tbl .un{position:absolute;left:50%;bottom:4px;translate:-50% 0;padding:0 4px;border-radius:4px;background:#0b1526e6;color:#fff;pointer-events:none}
+/* 置き場所の名前は、空の時だけ枠の中に出す */
+.play #tbl .zl{display:none}.play #tbl .ez+.zl{display:grid;place-items:center;position:absolute;inset:0;font-size:9px;white-space:normal;pointer-events:none}
+.play .t3 #persp{padding:0;border-radius:14px;perspective:max(1150px,calc(var(--bw)*1.6))}.play .t3 #tbl{transform:rotateX(16deg);padding:1px;border-width:2px 2px 4px;border-radius:14px;box-shadow:none}
+/* 説明とログの欄。基本は隠し、下の条件で出す */
+.play aside{display:none;position:static;max-height:none;min-height:0;gap:6px}.play #det{min-height:0;overflow:auto}.play #det img:not(.wide){width:38%;max-width:180px}.play #log{min-height:0;max-height:none;overscroll-behavior:contain}
+.play #ban{left:calc(10px + (100vw - var(--pn) - 30px)/2)}.play #fxt{padding-left:14px;margin-bottom:calc(var(--hh) - 50px)}.play #fxt.tp{top:calc(var(--hd) + 4px)}.play #cine .tel{bottom:calc(var(--hh) + 14px)}
+}
+@media (min-width:981px) and (max-width:1099.98px) and (min-height:500.02px),(orientation:landscape) and (min-width:800px) and (max-width:1099.98px) and (min-height:500.02px){.play header h1{display:none}.play header{justify-content:flex-end}.play header .b{padding:2px 9px}}
+/* 低い画面では、相手の手札の絵を省く（枚数は文字で出る） */
+@media (min-width:981px) and (min-height:500.02px) and (max-height:640px),(orientation:landscape) and (min-width:800px) and (min-height:500.02px) and (max-height:640px){html.play{--oh:44px}.play #ob .hb{display:none}}
+/* 横長：左にカードの説明とログ */
+@media (min-width:1200px) and (min-height:500.02px) and (min-aspect-ratio:8/5){
+html.play{--lf:clamp(240px,20vw,460px)}.play #game{grid-template-columns:var(--lf) minmax(0,1fr) var(--pn)}.play #persp{grid-area:1/2/5/3}.play #phb{grid-area:1/3}.play #ob{grid-area:2/3}
+.play aside{display:grid;grid-area:1/1/5/2;align-self:stretch;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}.play #sel:not(:empty){display:none}
+.play #ban{left:calc(20px + var(--lf) + (100vw - var(--pn) - var(--lf) - 40px)/2)}.play #fxt{padding-left:calc(var(--lf) + 24px)}
+}
+/* 横長でない：右下にログ。低い画面では「ログ」ボタンで盤面に重ねる */
+@media (min-width:981px) and (min-height:800px) and (max-aspect-ratio:7999/5000){
+html.play{--lg:clamp(180px,calc(var(--H)*.24),360px)}.play aside{display:block;grid-area:4/2;align-self:stretch}.play #det{display:none}.play #log{height:100%}
+}
+@media (min-width:981px) and (max-width:1199.98px) and (min-height:500.02px) and (max-height:799.98px),(orientation:landscape) and (min-width:800px) and (max-width:980.98px) and (min-height:500.02px),(min-width:1200px) and (min-height:500.02px) and (max-height:799.98px) and (max-aspect-ratio:7999/5000){
+.play header #lgb{display:block}.play header #lgb[aria-pressed=true]{background:var(--hot);color:var(--onhot)}.play #det{display:none}
+.play.lgo aside{display:block;position:fixed;inset:var(--hd) auto calc(var(--sb) + var(--hh) + 6px) 10px;z-index:8;width:calc(100vw - var(--pn) - 30px)}.play #log{height:100%;background:var(--bg)}
+}
+</style>
 <main id="lobby" hidden><h2>対戦部屋</h2><p id="lst" aria-live="polite"></p><div id="code2"></div><div class="row2"><button class="b" id="cplink">招待リンクをコピー</button><button class="b" id="cpspec" hidden>観戦リンクをコピー</button><button class="b" id="outroom">部屋を出る</button></div><p id="spn" aria-live="polite" hidden></p><div id="seats"></div><div class="row2" id="mydk"><label for="ldk">使うデッキ<select id="ldk"></select></label><button class="b go" id="ready">このデッキで準備完了</button></div></main>
 <dialog id="dlg"><div class="hd"><h2 id="dt"></h2><button class="b" id="dx">閉じる</button></div><div id="db"></div></dialog>
 <input type="file" id="file" accept="image/*" multiple hidden>
-<script src="cards.js?v=5"></script><script src="booster.js?v=5"></script><script src="engine.js?v=6"></script><script src="effects.js?v=4"></script><script src="ai.js?v=4"></script><script src="decks.js?v=5"></script><script src="own.js?v=2"></script><script src="filter.js?v=1"></script><script src="spec.js?v=1"></script><script src="ui.js?v=17"></script>
+<script src="cards.js?v=5"></script><script src="booster.js?v=5"></script><script src="engine.js?v=7"></script><script src="effects.js?v=4"></script><script src="ai.js?v=4"></script><script src="decks.js?v=5"></script><script src="own.js?v=2"></script><script src="filter.js?v=1"></script><script src="spec.js?v=1"></script><script src="ui.js?v=18"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>

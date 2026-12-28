@@ -1,6 +1,6 @@
 {const $=i=>document.getElementById(i),ks=Object.keys(DECKS);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let my=store.get('nn-set')?.my||'SD04',decks=store.get('nn-decks')||[],g=null,o=null,rec=[],notes=[],sel=[],focus=null,tm=0,hint=false,lvl=2,img={},one=null,me=0,net=null,d3=!!store.get('nn-3d'),fxR=[],phK=null,banT=0,banP=null,cinT=0,trayR=null; // banP＝演出の後に出すお知らせ、d3＝3D表示、fxR＝直前の演出、phK＝最後に知らせたフェーズ、net＝オンライン対戦中の通信窓口（online.js）
+let my=store.get('nn-set')?.my||'SD04',decks=store.get('nn-decks')||[],g=null,o=null,rec=[],notes=[],sel=[],focus=null,tm=0,hint=false,lvl=2,img={},one=null,me=0,net=null,d3=!!store.get('nn-3d'),fxR=[],phK=null,banT=0,banP=null,cinT=0,trayR=null,fxOn=!store.get('nn-nofx'),fxQ=[],fxT=0,fxNow=null,fxL=false; // fxOn＝演出を出す、fxQ＝効果テロップの順番待ち、fxL＝最後の1枚を少し長く出している間、banP＝演出の後に出すお知らせ、d3＝3D表示、fxR＝直前の演出、phK＝最後に知らせたフェーズ、net＝オンライン対戦中の通信窓口（online.js）
 // 同梱のカード画像（cards/NJ-番号.jpg）を初期表示にする。手元で読み込んだ画像があればそちらが優先される
 for(const k in CARDS)img[k]='cards/NJ-'+k+'.jpg';
 const ex={};for(const k in CARDS)if(CARDS[k].type==='C'&&k.startsWith('BP'))ex['ex:'+k]={ch:k,name:CARDS[k].name,m:autoBuild(k)};
@@ -16,7 +16,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // チャンネル画像。画像を読み込み直した時は redraw() が data-im を見て差し替える
 const imIn=no=>img[no]||COLC[no]?`<img src="${img[no]||COLC[no].im}" alt="" loading="lazy" onerror="this.remove()">`:'',chIm=(no,at='')=>`<span class="chi" data-im="${no}" ${at}>${imIn(no)}</span>`;
 const tin=(id,sub)=>{const d=raw(id),c=CARDS[d.ch];return`${chIm(d.ch)}<b>${esc(d.name)}</b><span class="tp"><span>${d.name===c.name?'':`<span>${c.name}</span>`}<strong>${c.cls}</strong></span>${arc(d.m)}</span>${sub?`<span>${sub}</span>`:''}`};
-const view=v=>{for(const i of['start','game','build','lobby','own'])$(i).hidden=i!==v;$('act').hidden=v!=='game';fxOff();$('undo').hidden=$('hint').hidden=v!=='game'||!!net?.spec;scrollTo(0,0);window.NNsync?.flush()};
+const view=v=>{for(const i of['start','game','build','lobby','own'])$(i).hidden=i!==v;$('act').hidden=v!=='game';const rt=document.documentElement.classList;rt.toggle('play',v==='game');rt.remove('lgo','mno');fxOff();$('undo').hidden=$('hint').hidden=v!=='game'||!!net?.spec;scrollTo(0,0);window.NNsync?.flush()};
 function start(){clearTimeout(tm);me=0;net=null;view('start');window.NN?.home?.();if(!raw(my)||!deckOf(my))my='SD04';
  const tile=(id,sub)=>{const bad=!deckOf(id);return`<div class="dk" data-on="${id===my}"><button data-d="${id}" aria-pressed="${id===my}" ${bad?'disabled':''}>${tin(id,bad?'未完成のデッキです':sub)}</button><button class="ed" data-e="${id}">${id.startsWith('my:')?'編集する':'コピーして編集'}</button></div>`};
  $('mydeck').innerHTML=decks.map(d=>tile('my:'+d.id)).join('')+`<div class="dk add"><button data-new="1"><b>新しいデッキを作る</b><span>チャンネルカードを選んで組みます</span></button></div>`;
@@ -43,7 +43,7 @@ function loop(){clearTimeout(tm);draw();if(net||!g.req||g.req.p===me)return;
 function lastMine(){const t=new Game(o),who=[];for(const a of rec){who.push(t.req.p);t.answer(a)}return who.lastIndexOf(me)}
 function undo(){if(net){net.undo();return}clearTimeout(tm);const i=lastMine();if(i<0)return;replay(rec.slice(0,i));store.set('nn-game2',{o,lvl,rec});focus=null;loop()}
 // ---- 描画。観戦中（net.spec）は、手札とセットを伏せた写し（spec.js）だけを描く
-function draw(){const sp=net?.spec?pubView(g):null,P=sp?sp.p:g.p,pw=c=>sp?c.pw:g.pw(c),foe=1-me,opn=net?net.foe():'CPU',r=g.req&&g.req.p===me&&!(net&&net.busy())?g.req:null,h=r&&(hint||one===rec.length)?think(g,r):null,now=Date.now(),nev=g.fxEv.splice(0),/* オンラインは続けて2回描くので、演出を150ms残す */ev=(fxR=[...fxR.filter(e=>now-e.at<150),...nev.map(e=>({...e,at:now}))]),pop=new Map(ev.filter(e=>e.id).map(e=>[e.id,e.t==='enter'?'land':'pop'])),pk=ev.filter(e=>e.t==='flip'||e.t==='hit');
+function draw(){const sp=net?.spec?pubView(g):null,P=sp?sp.p:g.p,pw=c=>sp?c.pw:g.pw(c),foe=1-me,opn=net?net.foe():'CPU',r=g.req&&g.req.p===me&&!(net&&net.busy())?g.req:null,h=r&&(hint||one===rec.length)?think(g,r):null,now=Date.now(),nev=g.fxEv.splice(0),/* オンラインは続けて2回描くので、演出を150ms残す */ev=(fxR=[...fxR.filter(e=>now-e.at<150),...nev.map(e=>({...e,at:now}))]),pop=new Map(ev.filter(e=>e.id&&fxOn).map(e=>[e.id,e.t==='enter'?'land':'pop'])),pk=ev.filter(e=>fxOn&&(e.t==='flip'||e.t==='hit'));
  const idx={};r?.opts.forEach((x,i)=>{const k=x.card?'c'+x.card:x.color!=null?'k'+x.p+x.color:x.ch!=null?'ch'+x.ch:'b'+i;(idx[k]??=[]).push(i)});
  const mark=k=>{const a=idx[k];return a?`can ${a.some(i=>sel.includes(i))?'sel':''} ${h&&a.some(i=>h.a.includes(i))?'hint':''}`:''};
  // 選択中の目印。並べ替えは順番、ほかは✓。src＝今コストを払うカード・攻撃しているカード
@@ -65,19 +65,21 @@ function draw(){const sp=net?.spec?pubView(g):null,P=sp?sp.p:g.p,pw=c=>sp?c.pw:g
  const backs=x=>`<div class="hb" role="img" aria-label="手札 ${x.hand.length}枚（裏向き）">${[...x.hand].map((_,i,{length:n})=>{const k=i-(n-1)/2;/* 扇の角度・高さ・間隔は枚数だけで決める */return`<i class="c back" style="--r:${(k*Math.min(5,36/n)).toFixed(1)}deg;--y:${(k*k*Math.min(.9,40/n/n)).toFixed(1)}px;--p:${Math.min(20,220/n).toFixed(1)}px"></i>`}).join('')}</div>`,a=P[me],b=P[foe],sc=$('hand')?.scrollLeft||0;
  $('op').setAttribute('aria-label',sp?who(foe):'相手');$('me').setAttribute('aria-label',sp?who(me):'自分');
  // 手札と名前の行は、3D表示で傾ける卓（#tbl）の外に平らなまま出す。3Dの有無で変わるのは見た目（CSSの .t3）だけ
- $('game').classList.toggle('t3',d3);$('d3').setAttribute('aria-pressed',d3);
+ $('game').classList.toggle('t3',d3);$('game').classList.toggle('sp',!!sp);$('fxb').setAttribute('aria-pressed',fxOn);$('d3').setAttribute('aria-pressed',d3);
  $('ob').innerHTML=bar(b,foe)+backs(b);$('op').innerHTML=mat(b,foe);$('me').innerHTML=mat(a,me);
  $('mb').innerHTML=(sp?backs(a):`<div id="hand">${a.hand.map(card).join('')}</div>`)+bar(a,me);if(!sp)$('hand').scrollLeft=sc;
  // 行動欄
- const wn=net?.watch()||0;$('last').textContent=(wn?`観戦中 ${wn}人 ｜ `:'')+(sp||g).log.slice(-2).map(l=>(l.g?`${CARDS[l.g.no].name}［${l.g.why}］`:'')+ltxt(l.t)).join('　→　');const vis=new Set([...a.hand,...a.field,...b.field,a.stage,a.set].filter(Boolean).map(c=>c.id)),B=$('btns');B.innerHTML='';
+ const wn=net?.watch()||0;/* 新しい出来事を先頭に大きく、1つ前は小さく添える */const lg=(sp||g).log,l1=l=>esc((l.g?`${CARDS[l.g.no].name}［${l.g.why}］`:'')+ltxt(l.t)),n1=lg.at(-1),n2=lg.at(-2);$('last').innerHTML=(n1?`<b class="lt ${n1.p===me?'my':''}">${esc(who(n1.p))}</b><b>${l1(n1)}</b>`:'')+(n2?` <span class="lp">← ${l1(n2)}</span>`:'')+(wn?` <span class="lp">｜ 観戦中 ${wn}人</span>`:'');const vis=new Set([...a.hand,...a.field,...b.field,a.stage,a.set].filter(Boolean).map(c=>c.id)),B=$('btns');B.innerHTML='';
  const btn=(t,f,go,dis)=>{const e=document.createElement('button');e.className='b'+(go?' go':'');e.textContent=t;e.disabled=!!dis;e.onclick=f;B.append(e);return e};
  // ログから選ぶ時は新しい順。今払ったコストのカードが先頭に来る
  const inLog=c=>g.p[c.o].log.includes(c),tcs=cs=>cs.length&&cs.every(inLog)?cs.sort((a,b)=>g.p[b.o].log.indexOf(b)-g.p[a.o].log.indexOf(a)):cs;
- $('tray').innerHTML=r?(r.show?(u=>r.show.map(no=>{const q=r.opts.findIndex((x,i)=>x.c?.no===no&&!u.has(i));if(q>=0)u.add(q);return q>=0?card(r.opts[q].c):face(no,'',`data-no="${no}" style="opacity:.55"`)}))(new Set).join(''):tcs(r.opts.filter(x=>x.card&&!vis.has(x.card)).map(x=>x.c)).map(c=>inLog(c)&&g.paid.includes(c.id)?`<div class="tc">${card(c)}<small>今のコスト</small></div>`:card(c)).join('')):'';if(trayR!==r){trayR=r;$('tray').scrollLeft=0}
+ $('tray').innerHTML=r?(r.show?(u=>r.show.map(no=>{const q=r.opts.findIndex((x,i)=>x.c?.no===no&&!u.has(i));if(q>=0)u.add(q);return q>=0?card(r.opts[q].c):face(no,'',`data-no="${no}" style="opacity:.55"`)}))(new Set).join(''):tcs(r.opts.filter(x=>x.card&&!vis.has(x.card)).map(x=>x.c)).map(c=>inLog(c)&&g.paid.includes(c.id)?`<div class="tc">${card(c)}<small>今のコスト</small></div>`:card(c)).join('')):'';if(trayR!==r){trayR=r;$('tray').scrollLeft=0;$('act').scrollTop=0}
+ // 横向きスマホだけに出す、色を選ぶボタン（盤面のカラーラインが細いため）。番号は盤面の上から。裏の色は？のまま
+ $('kx').innerHTML=r?r.opts.map((x,i)=>x.color==null?'':`<button class="b ${h?.a.includes(i)?'hint':''}" data-k="${x.p}${x.color}" ${x.c.up?`style="background:var(--${x.c.c})"`:''} aria-label="上から${x.color+1}枚目 ${x.c.up?CN[x.c.c]:'裏の色'}"><small>${x.color+1}</small>${x.c.up?CN[x.c.c]:'？'}</button>`).join(''):'';
  $('why').textContent=h?`おすすめ：${h.a.map(i=>lab(r,i)).join('、')||'選ばない'}。${h.why}`:'';
  if(g.over){$('msg').textContent=(sp?who(g.over.w)+'の勝ち！ ':g.over.w===me?'あなたの勝ち！ ':opn+'の勝ち。')+g.over.why;if(net)net.end(btn);else{btn('同じ配りでもう一度',()=>begin(o,lvl,[]),1);btn('新しい対戦',start);btn('最後の1手を戻す',undo)}}
  else if(!r)$('msg').textContent=net?net.wait():'CPUが考えています…';
- else{$('msg').textContent=r.prompt+(r.max>1?`（${r.kind==='cost'?sel.reduce((s,i)=>s+r.w[i],0)+'/'+r.need:sel.length+'/'+r.max}）${r.kind==='order'?sel.map((i,n)=>`${n+1}.${CARDS[r.opts[i].c.no].name}`).join(' '):''}`:'');
+ else{const s0=g.src;$('msg').textContent=(s0&&(s0.ev||s0.lazy)?`【${CARDS[s0.no].name}・${s0.why}】`:'')+r.prompt+(r.max>1?`（${r.kind==='cost'?sel.reduce((s,i)=>s+r.w[i],0)+'/'+r.need:sel.length+'/'+r.max}）${r.kind==='order'?sel.map((i,n)=>`${n+1}.${CARDS[r.opts[i].c.no].name}`).join(' '):''}`:'');
   if(r.kind==='main'||r.kind==='action'){const s=r.opts[sel[0]];if(s)for(const i of idx[s.card?'c'+s.card:'ch'+s.ch]){const x=r.opts[i];btn(x.v==='play'?`使う（コスト${CARDS[x.c.no].lv}枚）`:x.v==='call'?`カラーコール（当たる確率${Math.round(hitP(g,x.c,me)*100)}%）`:x.label,()=>put([i]),1)}}
   else if(r.opts.some(x=>x.card)){if(r.max>1){const bad=r.ok?!r.ok(sel):sel.length<r.min,left=r.kind==='cost'?r.need-sel.reduce((s,i)=>s+r.w[i],0):r.min-sel.length;btn(!bad?(sel.length?'決定':'選ばずに決定'):left>0?`決定（あと${left}枚${r.ok&&r.kind==='cost'?'分':''}）`:'決定（選びすぎ）',()=>put(sel),1,bad);if(r.kind==='cost')btn('おまかせで選ぶ',()=>{sel=think(g,r).a;draw()})}else if(sel.length)btn(r.opts[sel[0]].label||'これにする',()=>put(sel),1);
    if(r.cancel)btn('使うのをやめる',()=>net?net.cancel():undo());if(!r.min&&r.max===1)btn(r.kind==='react'?'止めない':r.kind==='set'?'セットしない':'選ばない',()=>put([]))}
@@ -88,16 +90,33 @@ function draw(){const sp=net?.spec?pubView(g):null,P=sp?sp.p:g.p,pw=c=>sp?c.pw:g
 const PH=['スタート','メイン','アクション','セット','エンド'];
 function steps(nev){const n=PH.indexOf(g.phase),k=g.turn+'|'+g.phase,old=phK,t=g.turn?`${who(g.act)}のターン`:'対戦の準備';phK=k;
  $('phb').classList.toggle('foe',!!g.turn&&g.act!==me);$('pht').textContent=g.over?'対戦終了':t;$('phl').innerHTML=PH.map((x,i)=>`<li ${g.over||n<0?'':i===n?'class="now" aria-current="step"':i<n?'class="done"':''}>${x}</li>`).join('');
- const c=cineOf(nev);if(c)cine(c);
+ const c=fxOn?cineOf(nev):null;if(c)cine(c);if(fxOn)fxPush(nev.filter(e=>e.t==='fx'));
  if(g.over){clearTimeout(banT);banP=null;$('ban').classList.remove('on');return}
+ if(!fxOn)return;
  if(old!==null&&old!==k&&g.turn){const nt=old.split('|')[0]!==''+g.turn;banner(nt?`<b>${esc(t)}</b><span>${g.phase} フェーズ</span>`:`<b>${g.phase} フェーズ</b>`,c?1050:0);return}
  if(c&&banP)banner(banP,1050);else if(c)$('ban').classList.remove('on')}
 // wait＝演出が終わるまで待ってから出す
 function banner(h,wait){const b=$('ban');clearTimeout(banT);b.classList.remove('on');banP=wait?h:null;if(wait){banT=setTimeout(()=>banner(h),wait);return}b.innerHTML=h;void b.offsetWidth;b.classList.add('on');banT=setTimeout(()=>b.classList.remove('on'),1400)}
-function fxOff(){clearTimeout(banT);clearTimeout(cinT);banP=null;$('ban').classList.remove('on');$('cine').className=''}
+function fxOff(){clearTimeout(banT);clearTimeout(cinT);banP=null;$('ban').classList.remove('on');$('cine').className='';clearTimeout(fxT);fxQ=[];fxNow=null;fxL=false;$('fxt').className=''}
+// 操作欄をよけた範囲。横向きスマホでは操作欄が右側にある。ab＝下の余白、rt＝右の余白
+function area(){const a=$('act').getBoundingClientRect();return a.left>innerWidth*.3?{ab:0,rt:innerWidth-a.left}:{ab:Math.min(a.height,innerHeight*.65),rt:0}}
+// ---- 効果のテロップ。どのカードの、どんな効果かを1枚ずつ順番に出す。engine.js の fx（公開カードだけ）と、カードの効果文しか使わない
+const fxTx=(no,why)=>{if(why==='ブロッカー')return'相手の攻撃やカラーコールを止め、代わりにバトルする。';const l=CARDS[no].text.split('\n'),tr=why.startsWith('トリガー'),x=(l.find(t=>t.startsWith('トリガー')===tr)||l[0]).replace(/^[^：。]+：/,'');return x.length>70?x.slice(0,69)+'…':x};
+function fxPush(a){if(!a.length)return;fxQ.push(...a);if(fxQ.length>8)fxQ.splice(0,fxQ.length-8);if(!fxNow||fxL)fxShow()}
+function fxShow(){clearTimeout(fxT);fxL=false;const e=fxNow=fxQ.shift()||null,b=$('fxt');if(!e){b.className='';return}
+ // 自分が選ぶ番の間は、上の端に小さく出す
+ const{ab,rt}=area(),mine=e.p===me,cho=!net?.spec&&!g.over&&g.req?.p===me,low=mine&&!cho,d=CARDS[e.no],im=img[e.no];
+ b.innerHTML=`<div class="fxc"><i class="${d.type}" ${im?`style="background-image:url(${im})"`:''}></i><div><b><small>${esc(who(e.p))}</small>${cnm(e.no)}</b><span>${e.why}・${e.none?'何も起きず':'効果発動'}</span><p>${fxTx(e.no,e.why)}</p></div></div>`;
+ b.style.right=rt+'px';b.style.bottom=low?ab+66+'px':'auto';b.className=`on ${mine?'my':'foe'} ${cho?'cho':''} ${low?'':'tp'}`;
+ // 続きがあれば0.9秒で次へ。最後の1枚は、次が来るまで少し長く残す
+ fxT=setTimeout(()=>{if(fxQ.length)fxShow();else{fxL=true;fxT=setTimeout(fxShow,700)}},900)}
+$('fxb').onclick=()=>{fxOn=!fxOn;store.set('nn-nofx',!fxOn);if(!fxOn)fxOff();if(g)draw()};
+// 横向きスマホ用：たたんだメニューと、盤面に重ねる対戦の記録
+{const rt=document.documentElement.classList;$('lgb').onclick=()=>{rt.toggle('lgo');if(rt.contains('lgo'))$('log').scrollTop=1e7};
+ document.addEventListener('click',e=>{if(e.target.closest?.('#hm'))rt.toggle('mno');else rt.remove('mno');$('hm').setAttribute('aria-expanded',rt.contains('mno'));$('lgb').setAttribute('aria-pressed',rt.contains('lgo'))})}
 // ---- 行動の演出。使うのは engine.js の fxEv（公開カードだけ）で、手札やセットの中身は見ない。新しい演出が前の演出を置き換える
 const cineOf=nev=>nev.filter(e=>['use','call','judge','atk'].includes(e.t)).pop()||nev.filter(e=>e.t==='enter'&&e.ef).pop();
-function cine(e){const el=$('cine'),nm=`『${CARDS[e.no].name}』`,ty=CARDS[e.no].type,ab=Math.min($('act').offsetHeight,innerHeight*.65),H=innerHeight-ab,q=$('persp').getBoundingClientRect(),w=Math.max(64,Math.min(q.width*.3,200,H*.4)),y=H*.42,mid=q.left+q.width/2,big=e.t==='use'||e.t==='enter',x=big?mid:q.left+Math.max(w*.62,q.width*.2),
+function cine(e){const el=$('cine'),nm=`『${CARDS[e.no].name}』`,ty=CARDS[e.no].type,{ab,rt}=area(),H=innerHeight-ab,q=$('persp').getBoundingClientRect(),w=Math.max(64,Math.min(q.width*.3,200,H*.4)),y=H*.42,mid=q.left+q.width/2,big=e.t==='use'||e.t==='enter',x=big?mid:q.left+Math.max(w*.62,q.width*.2),
   cl=(v,a,b)=>Math.max(a,Math.min(b,v)),cd=(no,x,w,cls,v='')=>`<div class="cc ${cls}" style="--w:${w|0}px;left:${x|0}px;top:${y|0}px;${v}">${face(no,'','tabindex="-1"')}</div>`;let h,t;
  if(big){ // 場に出たカードの位置へ縮みながら収まる。画面の外なら端で止める
   const r=$('persp').querySelector(`[data-c="${e.to??e.id}"]`)?.getBoundingClientRect(),dx=r?cl(r.left+r.width/2,0,innerWidth)-x:0,dy=r?cl(r.top+r.height/2,0,H)-y:0;
@@ -106,7 +125,7 @@ function cine(e){const el=$('cine'),nm=`『${CARDS[e.no].name}』`,ty=CARDS[e.no
   h=`<div class="ar" style="left:${ax|0}px;top:${y|0}px;width:${L|0}px;rotate:${Math.atan2(ry-y,tx-ax).toFixed(3)}rad"><i></i></div>`+cd(e.no,x,w,'lf');t=`アクションフェイズ、${nm}でカラーコール！`}
  else if(e.t==='judge'){h=cd(e.no,x,w,'lf')+`<div class="big ${e.ok?'ok':'ng'}" style="left:${mid|0}px;top:${y|0}px">${e.ok?'成功！':'失敗…'}<i class="chip" style="background:var(--${e.c})">${CN[e.c]}</i></div>`;t=`${nm}の${e.sp?'SPコール':'カラーコール'}${e.ok?`成功！ ${CN[e.c]}をにじエリアへ`:`失敗… めくれた色は${CN[e.c]}`}`}
  else{h=cd(e.no,x,w,'lf')+cd(e.d,q.right-Math.max(w*.45,q.width*.16),w*.66,'tg')+`<div class="big at" style="left:${mid|0}px;top:${y|0}px">アタック！</div>`;t=`${nm}で『${CARDS[e.d].name}』を攻撃！`}
- clearTimeout(cinT);el.style.bottom=ab+'px';el.innerHTML=h+`<div class="tel"><small>${esc(who(e.p))}</small>${t}</div>`;el.className='on';cinT=setTimeout(()=>{el.className=''},1100)}
+ clearTimeout(cinT);el.style.bottom=ab+'px';el.style.right=rt+'px';el.innerHTML=h+`<div class="tel"><small>${esc(who(e.p))}</small>${t}</div>`;el.className='on';cinT=setTimeout(()=>{el.className=''},1100)}
 $('d3').onclick=()=>{d3=!d3;store.set('nn-3d',d3);if(g)draw()};
 // ---- 対戦の記録：カードと効果ごとにまとめる
 let lopen='',llen=-1;const who=p=>net?.spec?net.name(p):p===me?'あなた':net?net.foe():'相手';
@@ -139,7 +158,7 @@ function tap(e){const b=e.target.closest('[data-c],[data-k],[data-ch],[data-log]
  if(d.k){const i=r?.opts.findIndex(x=>x.color!=null&&d.k===''+x.p+x.color);if(i>=0)put([i]);return}
  if(d.c&&g.p[1-me].set?.id===+d.c)return;focus=d.ch!=null?g.p[+d.ch].ch:+d.c;const i=r?r.opts.findIndex(x=>d.ch!=null?x.ch===+d.ch:x.card===+d.c):-1;
  if(i>=0){if(r.max>1)sel=sel.includes(i)?sel.filter(z=>z!==i):sel.length<r.max?[...sel,i]:sel;else sel=[i]}draw()}
-$('game').onclick=$('tray').onclick=tap;
+$('game').onclick=$('tray').onclick=$('kx').onclick=tap;
 // ---- 一覧・遊び方
 function show(t,nos,top=''){$('dt').textContent=t;$('db').innerHTML=top+(nos.length?nos.map(no=>`<div class="li"><div>${face(no,'',`data-img="${no}"`)}</div><div>${info(no)}</div></div>`).join(''):top?'':'<p>まだありません。</p>');if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 let cat='SD01',cc='',inList=false;function list(){inList=true;const all=cat==='BP01'?Object.keys(CARDS).filter(k=>k.startsWith('BP01')&&(!cc||CARDS[k].cls.includes(cc))):[cat+'-001',...new Set(DECKS[cat].main)],n=Object.keys(img).length,ch=(on,at,t)=>`<button class="b" ${at} ${on?'style="background:var(--hot);color:var(--onhot)"':''}>${t}</button>`;
