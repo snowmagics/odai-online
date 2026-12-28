@@ -5,7 +5,7 @@ class Over extends Error{}
 // 記録の印を普通の文字に戻す（選択の案内文用）
 const plain=t=>String(t).replace(/\{\{([\w-]+)\}\}/g,(m,n)=>CARDS[n]?CARDS[n].name+(CARDS[n].lv===''?'':`(Lv${CARDS[n].lv})`):m);
 class Game{
- constructor(o){this.o=o;this.s=o.seed>>>0;this.turn=0;this.log=[];this.q=[];this.nid=1;this.over=null;this.phase='準備';this.fxEv=[];
+ constructor(o){this.o=o;this.s=o.seed>>>0;this.turn=0;this.log=[];this.q=[];this.nid=1;this.over=null;this.phase='準備';this.fxEv=[];this.paid=[]; // paid＝今使っているカードのコストにした札（画面の目印用）
   this.p=[0,1].map(i=>({i,...(d=>typeof d==='string'?{ch:d+'-001',name:DECKS[d].name}:{ch:d.ch,name:d.name})(o.decks[i]),calls:0,hand:[],field:[],set:null,stage:null,log:[],niji:[],once:{},under:[],turns:0,
    deck:this.shuf((typeof o.decks[i]==='string'?DECKS[o.decks[i]].main:o.decks[i].main).map(no=>this.mk(no,i))),line:this.shuf([...COLS]).map(c=>({c,up:false}))}));
   this.g=this.main();this.req=null;this.step()}
@@ -54,7 +54,7 @@ class Game{
  *arrange(p,cs,both=true){if(!cs.length)return;let a=cs;if(cs.length>1)a=(yield*this.ask(p,'order','並べ替え：上に置きたい順に選ぶ',cs.map(c=>({card:c.id,c})),cs.length,cs.length,{all:true,show:cs.map(c=>c.no)})).map(k=>k.c);
   let w=0;if(both)w=(yield*this.ask(p,'where','どこに置く？',[{label:'デッキの上',v:0},{label:'デッキの下',v:1}],1,1,{cs:a}))[0].v;
   for(const c of a){this.out(c);this.clean(c)}if(w)this.p[p].deck.unshift(...[...a].reverse());else this.p[p].deck.push(...[...a].reverse())}
- *fire(p,c){yield*this.as(p,c.no,'イベント',(function*(){this.say(p,'効果で発動','act');yield*EVENT[CARDS[c.no].fx].call(this,p,1-p,c)}).call(this))}
+ *fire(p,c){yield*this.as(p,c.no,'イベント',(function*(){this.fxEv.push({t:'use',p,no:c.no});this.say(p,'効果で発動','act');yield*EVENT[CARDS[c.no].fx].call(this,p,1-p,c)}).call(this))}
  *spin(p){const x=this.p[p];this.shuf(x.deck);const c=x.deck[x.deck.length-1];this.mill(p);const d=CARDS[c.no];if(d.type==='E'&&d.tags.includes('ゲーマー')){yield*this.fire(p,c);return null}return c}
  bottom(p,cs){for(const c of cs){this.out(c);const u=c.under;c.under=[];this.clean(c);this.p[p].deck.unshift(c,...u)}}
  mill(p){const c=this.p[p].deck.pop();this.p[p].log.push(c);this.say(p,`デッキの上の${this.nm(c)}をログに置いた`);this.rule()}
@@ -124,7 +124,8 @@ class Game{
   if(w){const p=w.o,f=CARDS[w.no].fx;if(WIN[f])this.push(p,()=>WIN[f].call(this,w,p),'バトル勝利時',w.no);
    const x=this.p[p];for(const k of x.field){const kf=CARDS[k.no].fx;if(k===w||!CARDS[w.no].tags.includes('弾丸'))continue;
     if(kf==='b023'&&!k.once.w){k.once.w=1;this.push(p,function*(){yield*this.flip(1-p,p)}.bind(this),'ほかの#弾丸がバトルに勝った時',k.no)}
-    if(kf==='b021')this.push(p,function*(){const f2=d=>d.name==='剣持刀也'&&d.lv<=4;if(!x.field.includes(k)||!x.hand.length||!x.log.some(z=>CARDS[z.no].type==='L'&&f2(CARDS[z.no])))return;const t=yield*this.pick(p,'sac','伏見ガクと一緒にログに置く手札を選ぶ（「剣持刀也」を復活）',x.hand,0,{val:Math.max(0,...x.log.filter(z=>CARDS[z.no].type==='L'&&f2(CARDS[z.no])).map(z=>CARDS[z.no].lv))-.5});if(t){this.toLog(t);this.efLog(k,p);this.say(p,`${this.nm(k)}と手札の${this.nm(t)}をログに置いた`);yield*this.revive(p,'登場させる「剣持刀也」を選ぶ',f2,false,1)}}.bind(this),'ほかの#弾丸がバトルに勝った時',k.no)}
+    if(kf==='b021')this.push(p,function*(){const f2=d=>d.name==='剣持刀也'&&d.lv<=4;const T=z=>CARDS[z.no].type==='L'&&f2(CARDS[z.no]),from=x.log.some(T)?x.log:x.hand,hs=from===x.log?x.hand:x.hand.filter(T); // ログに対象がなくても、コストで置く「剣持刀也」自身を対象にできる
+     if(!x.field.includes(k)||!hs.length)return;const t=yield*this.pick(p,'sac','伏見ガクと一緒にログに置く手札を選ぶ（「剣持刀也」を復活）',hs,0,{val:Math.max(0,...from.filter(T).map(z=>CARDS[z.no].lv))-.5});if(t){this.toLog(t);this.efLog(k,p);this.say(p,`${this.nm(k)}と手札の${this.nm(t)}をログに置いた`);yield*this.revive(p,'登場させる「剣持刀也」を選ぶ',f2,false,1)}}.bind(this),'ほかの#弾丸がバトルに勝った時',k.no)}
    if(x.stage&&CARDS[x.stage.no].fx==='b030'&&!x.stage.once.w&&CARDS[w.no].tags.includes('弾丸')){x.stage.once.w=1;this.push(p,function*(){this.say(p,`${this.nm(w)}でSPコール`,'act');yield*this.judge(w,p,true,true)}.bind(this),'#弾丸がバトルに勝った時',x.stage.no)}
    if(x.ch==='SD01-001'&&p===this.act&&!x.once.ch){x.once.ch=1;this.push(p,function*(){yield*this.flip(1-p,p)}.bind(this),'自分のライバーがバトルに勝った時',x.ch)}}}
  *look3(c,p){const x=this.p[p],top=x.deck.slice(-3).reverse(),g=CARDS[c.no].tags;this.say(p,`デッキの上${top.length}枚を見た`);
@@ -149,12 +150,12 @@ class Game{
  can(p,c){const x=this.p[p];return CARDS[c.no].lv<=[...x.hand,...x.field].filter(k=>k!==c).reduce((s,k)=>s+this.wt(k,c),0)}
  canAct(p,w){const x=this.p[p];if(w==='ch')return!x.once.ch&&(x.ch==='SD02-001'||!!CHA[x.ch]?.can.call(this,x,p));const s=x.stage;if(!s||s.once.a)return false;
   if(STG[CARDS[s.no].fx])return true;switch(CARDS[s.no].fx){case'stBuff':return x.field.filter(c=>CARDS[c.no].tags.includes('JK')).length>=3;case'stNight':return true;case'stReload':return x.hand.length>0}return false}
- *play(p,c){const d=CARDS[c.no];yield*this.as(p,c.no,d.type==='E'?'イベントを使用':d.type==='S'?'ステージを使用':'ライバーを登場',this.play2(p,c));yield*this.check()}
+ *play(p,c){const d=CARDS[c.no];yield*this.as(p,c.no,d.type==='E'?'イベントを使用':d.type==='S'?'ステージを使用':'ライバーを登場',this.play2(p,c));yield*this.check();this.paid=[]}
  *play2(p,c){const d=CARDS[c.no],x=this.p[p];
   if(d.lv){const pool=[...x.hand,...x.field].filter(k=>k!==c),w=pool.map(k=>this.wt(k,c)),two=w.includes(2),ok=a=>{const t=a.reduce((s,i)=>s+w[i],0);return t>=d.lv&&a.every(i=>t-w[i]<d.lv)},
     r=yield*this.ask(p,'cost',`${d.name}(Lv${d.lv})のコスト：手札かフィールドから${d.lv}枚${two?'分':''}選ぶ`,pool.map(k=>({card:k.id,c:k})),two?1:d.lv,d.lv,{src:c.id,cancel:true,w,need:d.lv,...(two?{ok,all:true}:{})});
-   for(const k of r)this.toLog(k.c);this.say(p,`コスト：${r.map(k=>this.nm(k.c)).join(' ')}`,'cost')}
-  if(d.type==='L')yield*this.enter(c);
+   this.paid=r.flatMap(k=>[k.c.id,...k.c.under.map(u=>u.id)]);for(const k of r)this.toLog(k.c);this.say(p,`コスト：${r.map(k=>this.nm(k.c)).join(' ')}`,'cost')}
+  this.fxEv.push({t:'use',p,no:c.no});if(d.type==='L')yield*this.enter(c);
   else if(d.type==='S')this.stageIn(p,c);
   else{this.toLog(c);const n=this.log.length;yield*EVENT[d.fx].call(this,p,1-p,c);if(this.log.length===n)this.say(p,'何も起きなかった（対象なし、または使わなかった）','none')}}
  *stageAct(p){yield*this.as(p,this.p[p].stage.no,'起動メイン',this.stage2(p),1);yield*this.check()}
