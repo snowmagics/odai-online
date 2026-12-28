@@ -50,15 +50,24 @@ function draw(){const sp=net?.spec?pubView(g):null,P=sp?sp.p:g.p,pw=c=>sp?c.pw:g
  const selAt=id=>{const n=r?sel.findIndex(i=>r.opts[i]?.card===id):-1;return n<0?'':`aria-pressed="true" data-s="${r.kind==='order'?n+1:'✓'}"`};
  const card=c=>face(c.no,`${c.rest?'rest':''} ${mark('c'+c.id)} ${pop.get(c.id)||''} ${r&&(r.src===c.id||r.att===c.id)?'src':''}`,`data-c="${c.id}" ${selAt(c.id)}`,pw(c));
  const slot=c=>c?`<div class="slot">${card(c)}<span class="${c.mod?'up':''}">${T3(pw(c))}</span>${c.frz||c.mute||c.noBlk||c.allc?`<br><small>${c.allc?'全色':c.frz?'起きない':c.noAtk?'動けない':c.mute?'コール不可':'ブロック不可'}</small>`:''}</div>`:'<div class="slot e"></div>';
- const zone=(x,p)=>`<div class="zone"><div>チャンネル${face(x.ch,mark('ch'+p),`data-ch="${p}" data-s="✓"`)}${x.under.length?`下${x.under.length}枚`:''}</div><div>ステージ${x.stage?card(x.stage)+(x.stage.under.length?`下${x.stage.under.length}枚`:''):'<div class="c" style="border-style:dashed;background:none"></div>'}</div><div>セット${sp?(x.set?'1枚':'0枚'):''}${x.set?(sp||p===foe?'<div class="c back"></div>':card(x.set)):'<div class="c" style="border-style:dashed;background:none"></div>'}</div></div>`;
- const line=(x,p)=>`<div class="clr"><span>${sp?'':p===foe?'相手の':'自分の'}色</span>${x.line.map((c,i)=>`<button class="k ${c.up?'':'kb'} ${mark('k'+p+i)} ${pk.some(e=>e.p===p&&e.c===c.c)?'pop':''}" data-k="${p}${i}" style="${c.up?`background:var(--${c.c})`:''}" aria-label="${c.up?CN[c.c]:'裏の色'}">${c.up?CN[c.c]:'？'}</button>`).join('')}<span class="niji"><span>にじエリア ${x.niji.length}/7</span>${[...COLS].map(k=>`<i style="${x.niji.includes(k)?`background:var(--${k});border-color:transparent`:''}"></i>`).join('')}</span></div>`;
- const bar=(x,p)=>`<div class="bar"><b>${sp?esc(who(p)):p===foe?esc(opn):'あなた'}：${esc(x.name)}</b>${sp||p===foe?`<span>手札 ${x.hand.length}</span>`:''}<span>デッキ ${x.deck.length}</span><button data-log="${p}">ログ ${x.log.length}</button>${g.act===p&&!g.over&&g.turn?`<span class="up">▶ ターン${g.turn}</span>`:''}</div>`;
- const fld=x=>`<div class="row">${[0,1,2,3,4].map(i=>slot(x.field[i])).join('')}</div>`;const backs=x=>`<div class="hb" role="img" aria-label="手札 ${x.hand.length}枚（裏向き）">${[...x.hand].map((_,i,{length:n})=>{const k=i-(n-1)/2;/* 扇の角度・高さ・間隔は枚数だけで決める */return`<i class="c back" style="--r:${(k*Math.min(5,36/n)).toFixed(1)}deg;--y:${(k*k*Math.min(.9,40/n/n)).toFixed(1)}px;--p:${Math.min(20,220/n).toFixed(1)}px"></i>`}).join('')}</div>`,a=P[me],b=P[foe],sc=$('hand')?.scrollLeft||0;
+ // 盤面は公式プレイマットの配置。奥（#op）は手前（#me）を180度回した並びで、置き場所はCSSの grid-area と row-reverse で決める
+ const whose=p=>esc(sp||p!==me?who(p):'自分'),lb=t=>`<small class="zl">${t}</small>`,ez='<div class="c ez"></div>',un=x=>x?.under.length?`<small class="un">下${x.under.length}枚</small>`:'',cnt=n=>`<b class="cn">${n}</b>`;
+ // 自分のセットも裏向きで置き、名前だけ添える。相手と観戦では、カードを特定できるものは何も出さない
+ const setC=(x,p)=>!x.set?ez:sp||p===foe?'<div class="c back" role="img" aria-label="裏向きのセットカード"></div>':`<button class="c back own ${mark('c'+x.set.id)} ${pop.get(x.set.id)||''}" data-c="${x.set.id}" ${selAt(x.set.id)} aria-label="セット中の${CARDS[x.set.no].name}（裏向き）"><span class="sn">${CARDS[x.set.no].name}</span></button>`;
+ const low=(x,p)=>`<div class="low"><div class="zc">${setC(x,p)}${lb('SET AREA')}</div><div class="zc">${face(x.ch,mark('ch'+p),`data-ch="${p}" data-s="✓"`)}${un(x)}</div><div class="zc">${x.stage?card(x.stage):ez}${un(x.stage)}${lb('STAGE AREA')}</div></div>`;
+ // 山札は枚数しか使わない。--t＝枚数に合わせた山の厚み
+ const thick=n=>`--t:${Math.min(6,Math.ceil(n/8))}px`,dkp=(x,p,n=x.deck.length)=>`<div class="zc dkp" role="img" aria-label="${whose(p)}のデッキ 残り${n}枚"><div class="pl" style="${thick(n)}">${n?'<div class="c db"><i>にじ<br>なな</i></div>':ez}${cnt(n)}</div>${lb('DECK')}</div>`;
+ const lgp=(x,p,n=x.log.length)=>`<div class="zc lgp"><div class="pl" style="${thick(n)}">${n?face(x.log[n-1].no,'',`data-log="${p}" aria-label="${whose(p)}のログ ${n}枚。一番上は${CARDS[x.log[n-1].no].name}。押すと一覧"`)+cnt(n):ez}</div>${lb('LOG')}</div>`;
+ const line=(x,p)=>`<div class="clr" role="group" aria-label="${whose(p)}のカラーライン">${x.line.map((c,i)=>`<button class="k ${c.up?'':'kb'} ${mark('k'+p+i)} ${pk.some(e=>e.p===p&&e.c===c.c)?'pop':''}" data-k="${p}${i}" style="${c.up?`background:var(--${c.c})`:''}" aria-label="上から${i+1}枚目 ${c.up?CN[c.c]:'裏の色'}">${c.up?CN[c.c]:'？'}</button>`).join('')}${lb('COLOR<br>LINE')}</div>`;
+ const niji=(x,p)=>`<div class="niji" role="img" aria-label="${whose(p)}のにじエリア ${x.niji.length}/7 ${x.niji.map(k=>CN[k]).join(' ')}">${[...COLS].map(k=>`<i class="${x.niji.includes(k)?'on':''}" style="--k:var(--${k})">${x.niji.includes(k)?CN[k]:''}</i>`).join('')}</div>`;
+ const bar=(x,p)=>`<div class="bar"><b>${sp?esc(who(p)):p===foe?esc(opn):'あなた'}：${esc(x.name)}</b>${sp||p===foe?`<span>手札 ${x.hand.length}</span>`:''}<span>にじエリア ${x.niji.length}/7</span>${g.act===p&&!g.over&&g.turn?`<span class="up">▶ ターン${g.turn}</span>`:''}</div>`;
+ const fld=x=>`<div class="fld"><span class="fl">FIELD</span><div class="row">${[0,1,2,3,4].map(i=>slot(x.field[i])).join('')}</div></div>`,mat=(x,p)=>line(x,p)+fld(x)+dkp(x,p)+low(x,p)+lgp(x,p)+niji(x,p);
+ const backs=x=>`<div class="hb" role="img" aria-label="手札 ${x.hand.length}枚（裏向き）">${[...x.hand].map((_,i,{length:n})=>{const k=i-(n-1)/2;/* 扇の角度・高さ・間隔は枚数だけで決める */return`<i class="c back" style="--r:${(k*Math.min(5,36/n)).toFixed(1)}deg;--y:${(k*k*Math.min(.9,40/n/n)).toFixed(1)}px;--p:${Math.min(20,220/n).toFixed(1)}px"></i>`}).join('')}</div>`,a=P[me],b=P[foe],sc=$('hand')?.scrollLeft||0;
  $('op').setAttribute('aria-label',sp?who(foe):'相手');$('me').setAttribute('aria-label',sp?who(me):'自分');
- // 3D表示では、傾ける卓（#tbl）の外に、手札と名前の行を平らなまま出す
- const ob=bar(b,foe)+(sp||d3?backs(b):''),hd=sp?backs(a):`<div id="hand">${a.hand.map(card).join('')}</div>`;$('game').classList.toggle('t3',d3);$('d3').setAttribute('aria-pressed',d3);$('ob').hidden=$('mb').hidden=!d3;
- $('ob').innerHTML=d3?ob:'';$('op').innerHTML=(d3?'':ob)+zone(b,foe)+fld(b)+line(b,foe);
- $('me').innerHTML=line(a,me)+fld(a)+(d3?'':hd)+zone(a,me)+(d3?'':bar(a,me));$('mb').innerHTML=d3?hd+bar(a,me):'';if(!sp)$('hand').scrollLeft=sc;
+ // 手札と名前の行は、3D表示で傾ける卓（#tbl）の外に平らなまま出す。3Dの有無で変わるのは見た目（CSSの .t3）だけ
+ $('game').classList.toggle('t3',d3);$('d3').setAttribute('aria-pressed',d3);
+ $('ob').innerHTML=bar(b,foe)+backs(b);$('op').innerHTML=mat(b,foe);$('me').innerHTML=mat(a,me);
+ $('mb').innerHTML=(sp?backs(a):`<div id="hand">${a.hand.map(card).join('')}</div>`)+bar(a,me);if(!sp)$('hand').scrollLeft=sc;
  // 行動欄
  const wn=net?.watch()||0;$('last').textContent=(wn?`観戦中 ${wn}人 ｜ `:'')+(sp||g).log.slice(-2).map(l=>(l.g?`${CARDS[l.g.no].name}［${l.g.why}］`:'')+ltxt(l.t)).join('　→　');const vis=new Set([...a.hand,...a.field,...b.field,a.stage,a.set].filter(Boolean).map(c=>c.id)),B=$('btns');B.innerHTML='';
  const btn=(t,f,go,dis)=>{const e=document.createElement('button');e.className='b'+(go?' go':'');e.textContent=t;e.disabled=!!dis;e.onclick=f;B.append(e);return e};
@@ -113,7 +122,7 @@ function drawLog(){let h='',cur=null,n=0;const seen=new Set,box=$('log'),end=box
   h+=why+`<div class="ls ${l.k}">${lhtm(l.t,i)}</div>${lcard(i)}`});close();
  const y=box.scrollTop;box.innerHTML=h||'';if(g.log.length!==llen){if(end||llen<0||g.log.length<llen)box.scrollTop=1e7;else box.scrollTop=y}else box.scrollTop=y;llen=g.log.length}
 $('log').onclick=e=>{const b=e.target.closest('.lc');if(!b)return;e.stopPropagation();const k=b.dataset.l+':'+b.dataset.n;lopen=lopen===k?'':k;const box=$('log');drawLog();const o=box.querySelector('.lk');if(o){const a=o.getBoundingClientRect(),z=box.getBoundingClientRect();if(a.bottom>z.bottom)box.scrollTop+=Math.min(a.bottom-z.bottom+8,a.top-z.top-40)}box.querySelector(`[data-l="${b.dataset.l}"]`)?.focus({preventScroll:true})};
-const lab=(r,i)=>{const x=r.opts[i];return x.c?.no?CARDS[x.c.no].name+(x.v==='call'?'でカラーコール':x.v==='atk'?'で攻撃':''):x.color!=null?`左から${x.color+1}枚目`:x.label};
+const lab=(r,i)=>{const x=r.opts[i];return x.c?.no?CARDS[x.c.no].name+(x.v==='call'?'でカラーコール':x.v==='atk'?'で攻撃':''):x.color!=null?`カラーラインの上から${x.color+1}枚目`:x.label};
 const limT=l=>l==='IO'?'IRIS ONE：デッキに合計1枚まで':l==='同じ#'?'限定：チャンネルと同じ#がある時だけ':l[0]==='#'?`限定：チャンネルが${l}の時だけ`:`限定：チャンネルが「${l.slice(2)}」の時だけ`;
 // 効果文：タイミングを札にして、本文と分ける
 const chips=c=>[...c].map(k=>`<i class="chip" style="background:var(--${k})">${CN[k]}</i>`).join(''),

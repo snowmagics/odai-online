@@ -16,7 +16,7 @@ h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .sth{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:4px 0;font-size:14px;font-weight:700;white-space:normal}.lvb{background:var(--ink);color:var(--card);border-radius:7px;padding:1px 9px;font-size:15px}.pwb{font-size:19px;font-weight:800;line-height:1.2;margin-right:2px}.chip{font-style:normal;color:#fff;border-radius:6px;padding:0 7px;text-shadow:0 0 2px #000,0 1px 2px #000a;line-height:1.55}
 .fx{margin:6px 0!important;font-size:16px!important;line-height:1.65!important;white-space:normal!important}.fx.none{color:var(--sub)}.tm{display:inline-block;background:var(--hot);color:var(--onhot);border-radius:6px;padding:0 8px;margin:0 6px 2px 0;font-size:14px;line-height:1.6}.wh{display:block;font-weight:800}.sbt{margin:4px 0 0!important;font-size:13px!important;line-height:1.45!important;color:var(--sub)}.sbt.lm{color:var(--ink);font-weight:700}
-.c.C{width:calc(var(--w)*1.4);height:var(--w)}.c.C .n{font-size:13px}.zone>div:first-child{width:auto}.li .c.C{width:84px;height:60px;font-size:9px}.li .c.C .n{font-size:10px}
+.c.C{width:calc(var(--w)*1.4);height:var(--w)}.c.C .n{font-size:13px}.li .c.C{width:84px;height:60px;font-size:9px}.li .c.C .n{font-size:10px}
 </style></head><body>
 <style>
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;max-width:1240px;margin:auto}header h1{font-size:22px;font-weight:800;margin-right:auto}header .b{padding:4px 13px;font-size:14px}
@@ -40,11 +40,9 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;
 #game{max-width:1240px;margin:auto;padding:0 12px 210px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}#game[hidden]{display:none}
 .side{border-radius:20px;padding:10px 12px;margin-bottom:8px}.side.me{background:var(--mine)}.side.op{background:light-dark(#ffffff70,#ffffff14)}
 .bar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:14px}.bar b{font-size:16px}.bar button{border:0;background:none;text-decoration:underline;padding:4px 2px;min-height:32px;font-weight:700}
-.clr{display:flex;gap:5px;align-items:center;margin:6px 0;flex-wrap:wrap;font-size:13px;font-weight:700}
-.k{width:clamp(34px,9.6vw,44px);height:44px;border-radius:10px;border:2px solid var(--ink);font-weight:800;color:#fff;background:light-dark(#12293a,#05151f);padding:0;text-shadow:0 1px 2px #0008}.k.can{outline:3px solid var(--hot);outline-offset:2px;animation:pulse 1.4s infinite}.k.hint{box-shadow:0 0 0 7px #ffd400}
-@keyframes pulse{50%{outline-offset:4px}}@keyframes pop{from{scale:.6;opacity:.2}}.pop{animation:pop .35s}
-.niji{display:flex;margin-left:auto;align-items:center;gap:3px}.niji i{width:15px;height:15px;border-radius:50%;border:2px solid var(--line)}
-.row{display:flex;gap:6px;justify-content:center;min-height:calc(var(--w)*1.4 + 24px)}.slot{width:var(--w);text-align:center;font-weight:800;font-size:14px;line-height:1.5}
+.k{border-radius:8px;border:2px solid var(--ink);font-weight:800;color:#fff;background:light-dark(#12293a,#05151f);padding:0;text-shadow:0 1px 2px #0008}
+@keyframes pop{from{scale:.6;opacity:.2}}.pop{animation:pop .35s}
+.slot{width:var(--w);text-align:center;font-weight:800;font-size:14px;line-height:1.5}
 .slot.e::before{content:"";display:block;height:calc(var(--w)*1.4);border:2px dashed var(--line);border-radius:8px}
 .c{position:relative;display:flex;flex-direction:column;width:var(--w);height:calc(var(--w)*1.4);border-radius:8px;border:2px solid var(--ink);background:var(--card);padding:3px 4px;overflow:hidden;text-align:left;font-size:clamp(10px,2.9vw,13px);line-height:1.2;font-weight:700;transition:rotate .25s,translate .15s;background-size:cover;background-position:center;flex:none}
 .c .t{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800}.c .n{margin-top:2px;overflow-wrap:anywhere}.c .f{margin-top:auto;font-size:.88em;color:var(--sub)}.c .p{font-size:clamp(13px,3.6vw,17px);font-weight:800}.dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:end}.dots i{width:clamp(7px,2vw,10px);height:clamp(7px,2vw,10px);border-radius:50%}
@@ -52,8 +50,7 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;
 .c.rest{rotate:90deg;scale:.71}.c.can{outline:3px solid var(--hot);outline-offset:1px}.c.sel{translate:0 -8px;box-shadow:0 0 0 5px var(--hot)}.c.hint{box-shadow:0 0 0 6px #ffd400}.c.back{background:repeating-linear-gradient(135deg,var(--R) 0 9px,var(--O) 0 18px,var(--Y) 0 27px,var(--G) 0 36px,var(--B) 0 45px,var(--I) 0 54px,var(--V) 0 63px)}
 .up{color:var(--hot)}#hand{display:flex;gap:6px;overflow-x:auto;padding:12px 4px 8px}
 /* 観戦：裏向きの手札 */
-.hb{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-height:36px;margin:4px 0;grid-column:1/-1}.hb .c{--w:24px;border-width:1px;border-radius:4px;padding:0}
-.zone{display:flex;gap:8px;align-items:end;font-size:13px;font-weight:700}.zone>div{width:min(var(--w),64px)}.zone .c{--w:min(16.4vw,64px);font-size:10px}
+.hb{display:flex;justify-content:center;min-height:36px;margin:4px 0}.hb .c{border-width:1px;border-radius:4px;padding:0}
 aside{position:sticky;top:8px;align-self:start;display:grid;gap:10px;max-height:calc(100vh - 190px);grid-template-rows:auto minmax(120px,1fr)}
 #det{background:var(--card);border-radius:18px;padding:14px}#det h3{font-size:20px}#det p{margin:6px 0;font-size:17px;line-height:1.6}#det img.wide{float:none;display:block;width:100%;max-width:240px;margin:0 0 10px}#det img:not(.wide){width:104px;float:right;margin:0 0 8px 10px;border-radius:8px}
 #log{overflow:auto;font-size:15px;line-height:1.5;background:light-dark(#ffffff70,#ffffff14);border-radius:18px;padding:10px 10px}#log .turn{font-weight:800;margin:12px 2px 6px;border-top:2px solid var(--line);padding-top:8px}#log .turn:first-child{margin-top:0;border:0}#log .over{color:var(--hot);font-weight:800;margin:10px 2px;font-size:17px}
@@ -61,18 +58,17 @@ aside{position:sticky;top:8px;align-self:start;display:grid;gap:10px;max-height:
 .ls{padding:1px 0 1px 14px;font-size:14px}.ls.cost,.ls.none{color:var(--sub)}.ls.hit,.ls.trig{color:var(--hot);font-weight:700}.ls.hit b,.ls.trig b{font-weight:800}.ls .chip,.ln .chip{font-weight:700;font-size:13px}#log .why{color:var(--sub);font-size:13px;padding:1px 0 1px 14px}
 .lc{border:0;background:none;padding:2px 1px;font-weight:800;color:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;text-align:start}.lc:hover,.lc[aria-expanded=true]{color:var(--hot);text-decoration-style:solid}.lh .lc{font-size:16px}.lk{background:var(--bg);border-radius:10px;padding:8px 10px;margin:5px 0;color:var(--ink);font-weight:500}.lk .fx{font-size:15px!important}
 #act{position:fixed;inset:auto 0 0;background:var(--card);box-shadow:0 -4px 18px #0003;padding:9px 14px max(10px,env(safe-area-inset-bottom));z-index:5}#act[hidden]{display:none}#act>div{max-width:1212px;margin:auto}
-#msg{font-weight:800}#last{font-size:14px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#why{font-size:14px;color:var(--hot);font-weight:700}#btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#btns .b:not(.go){background:var(--bg)}#tray{display:flex;gap:6px;overflow-x:auto;padding:10px 4px 6px}#tray:empty,#why:empty,#btns:empty{display:none}
+#msg{font-weight:800}#last{font-size:14px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#why{font-size:14px;color:var(--hot);font-weight:700}#btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#btns .b.mini{flex:0 0 auto;min-height:32px;padding:2px 10px;font-size:12px;font-weight:600;color:var(--sub);background:none;border:1px solid #8886}#btns .b:not(.go){background:var(--bg)}#tray{display:flex;gap:6px;overflow-x:auto;padding:10px 4px 6px}#tray:empty,#why:empty,#btns:empty{display:none}
 dialog{border:0;border-radius:20px;width:min(860px,94vw);max-height:88vh;background:var(--card);color:var(--ink);padding:18px;overflow:auto}dialog::backdrop{background:#06202fcc}dialog .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}dialog .b{background:var(--bg)}
 .li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}.li .c{--w:84px;font-size:10px}.li h3{font-size:17px}.li p{margin:2px 0;font-size:15px}
 @media(max-width:980px){#game{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none;grid-template-rows:none}#log{max-height:56vh}}
 @media(min-width:981px){:root{--w:88px}}
-.zone{white-space:nowrap}#sel{display:none;white-space:pre-line;font-size:15px;line-height:1.45;max-height:132px;overflow:auto;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
-@media(min-width:981px){.side{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center}.bar,.clr,#hand{grid-column:1/-1}.zone{grid-column:1}.me .zone{grid-row:2}.me .row{grid-row:2;grid-column:2}#hand{justify-content:center}.clr{margin:4px 0}:root{--w:82px}#game{padding-bottom:190px}}
-@media(max-width:980px){#sel:not(:empty){display:block}.zone>div{width:38px}.zone .c{--w:38px;font-size:9px;padding:2px}.zone .c .f,.zone .c .p{display:none}.zone{font-size:12px;justify-content:center;gap:28px}.zone>div{display:grid;justify-items:center}#hand{padding:10px 4px 6px}.slot{font-size:13px;line-height:1.3}.row{min-height:0}}
-@media(max-width:980px){.zone .c.C{--w:46px}.zone .c.C .n{font-size:10px}.zone{gap:18px;align-items:center}}
+#sel{display:none;white-space:pre-line;font-size:15px;line-height:1.45;max-height:132px;overflow:auto;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+@media(min-width:981px){#hand{justify-content:center}:root{--w:82px}#game{padding-bottom:190px}}
+@media(max-width:980px){#sel:not(:empty){display:block}#hand{padding:10px 4px 6px}.slot{font-size:13px;line-height:1.3}}
 </style>
 <main id="game" hidden>
-<div><div id="phb"><b id="pht"></b><ol id="phl" aria-label="フェーズ"></ol><button class="b" id="d3" aria-pressed="false" aria-label="3D表示">3D</button></div><div class="side op" id="ob" hidden></div><div id="persp"><div id="tbl"><section class="side op" id="op" aria-label="相手"></section><section class="side me" id="me" aria-label="自分"></section></div></div><div class="side me" id="mb" hidden></div></div>
+<div><div id="phb"><b id="pht"></b><ol id="phl" aria-label="フェーズ"></ol><button class="b" id="d3" aria-pressed="false" aria-label="3D表示">3D</button></div><div class="side op" id="ob"></div><div id="persp"><div id="tbl"><section class="side op mat" id="op" aria-label="相手"></section><section class="side me mat" id="me" aria-label="自分"></section></div></div><div class="side me" id="mb"></div></div>
 <aside><div id="det"></div><div id="log" aria-label="対戦の記録"></div></aside>
 </main>
 <div id="ban" aria-hidden="true"></div><div id="cine" aria-hidden="true"></div>
@@ -137,16 +133,15 @@ dialog{border:0;border-radius:20px;width:min(860px,94vw);max-height:88vh;backgro
 #ban{background:#0b1526f2;color:#fff;border:solid var(--gold);border-width:2px 0}#ban b{color:#ffb13b}
 /* 3D表示の卓。中だけ常に暗い配色にして、ライト/ダークのどちらでも文字が読めるようにする */
 .t3 #persp{perspective:1150px;color-scheme:dark;color:var(--ink);background:#070b14;border-radius:18px;padding:8px 0 10px}
-.t3 #tbl{transform:rotateX(27deg);border:3px solid var(--gold);border-bottom:8px solid #8a6a1e;background:linear-gradient(#0c1730,#2c3e5e)}
+.t3 #tbl{transform:rotateX(24deg);border:3px solid var(--gold);border-bottom:8px solid #8a6a1e;background:linear-gradient(#0c1730,#2c3e5e)}
 .t3 #tbl .side{background:#0f1d3a99;border:1px solid #c9a24a80}.t3 #tbl .side.me{background:#3a4f7566}
-.t3 #op{--w:clamp(48px,14.6vw,84px)}@media(min-width:981px){.t3 #op{--w:72px}}
 .t3 #op .c{rotate:180deg}.t3 #op .c.rest{rotate:270deg}.t3 #op .c.sel::after{rotate:180deg}.t3 #op .c.rest.sel::after{rotate:90deg}
 .t3 #op .c:not(.sel,.hint,.land){box-shadow:0 -3px 0 #0005,0 -7px 9px #0005}.t3 #op .c.rest:not(.sel,.hint,.land){box-shadow:-3px 0 0 #0005,-7px 0 9px #0005}
-/* カラーラインは少しずつ重ねる。裏の色はどれも同じ虹色 */
-.t3 #tbl .k{position:relative;border-color:#e8eefc}.t3 #tbl .k+.k{margin-left:-11px}.t3 #tbl .k.can{z-index:1}.t3 #tbl .k.kb{background:linear-gradient(135deg,var(--R),var(--O),var(--Y),var(--G),var(--B),var(--I),var(--V));text-shadow:0 0 3px #000,0 1px 2px #000}
+/* カラーラインの裏の色はどれも同じ虹色 */
+.t3 #tbl .k{border-color:#e8eefc}.k.kb{background:linear-gradient(135deg,var(--R),var(--O),var(--Y),var(--G),var(--B),var(--I),var(--V));text-shadow:0 0 3px #000,0 1px 2px #000}
 /* 裏向きの手札は扇状に重ねる。相手側は上下逆の扇 */
-.t3 .hb{flex-wrap:nowrap;gap:0;padding:4px 0 14px}.t3 .hb .c{--w:30px;margin-right:calc(var(--p) - 30px);rotate:var(--r);translate:0 var(--y);box-shadow:-1px 1px 3px #0007}.t3 .hb .c:last-child{margin-right:0}
-.t3 #ob .hb{padding:14px 0 4px}.t3 #ob .hb .c{rotate:calc(var(--r)*-1);translate:0 calc(var(--y)*-1)}
+.hb{padding:4px 0 14px}.hb .c{--w:30px;margin-right:calc(var(--p) - 30px);rotate:var(--r);translate:0 var(--y);box-shadow:-1px 1px 3px #0007}.hb .c:last-child{margin-right:0}
+#ob .hb{padding:14px 0 4px}#ob .hb .c{rotate:calc(var(--r)*-1);translate:0 calc(var(--y)*-1)}
 /* 行動の演出。操作欄の上までに収め、クリックは全部下に通す。消すのは ui.js の時間切れ */
 #cine{position:fixed;inset:0;z-index:7;overflow:hidden;display:none;color:#fff;font-weight:800}#cine.on{display:block}#cine,#cine *{pointer-events:none}
 #cine .cc{position:absolute;margin:calc(var(--w)*-.7) 0 0 calc(var(--w)*-.5)}#cine .c{color:var(--ink);border-color:var(--gold2);box-shadow:0 0 0 3px var(--gold),0 14px 28px #000a}
@@ -160,6 +155,31 @@ dialog{border:0;border-radius:20px;width:min(860px,94vw);max-height:88vh;backgro
 #cine .tel{position:absolute;inset:auto 0 8px;padding:6px 14px;text-align:center;font-size:clamp(15px,4vw,24px);line-height:1.35;color:#ffb13b;text-shadow:0 2px 3px #000;background:linear-gradient(90deg,#070b14b3,#070b14f0 20% 80%,#070b14b3);border:solid var(--gold);border-width:1px 0}#cine .tel small{margin-right:10px;font-size:.7em;color:#fff}
 /* 動きを減らす設定では、下部のテロップだけ出す */
 @media(prefers-reduced-motion:reduce){#cine>:not(.tel){display:none}}
+</style>
+<style>
+/* ---- 盤面：公式プレイマットの配置（3Dの有無で共通）。奥（#op）は手前（#me）を180度回した並び
+   幅の内訳＝カード5枚＋カラーライン0.9枚＋デッキ0.9枚（計6.8枚）＋余白と枠の合計 --fix。#persp の幅から逆算して、横にはみ出さないようにする */
+#persp{container-type:inline-size}
+#tbl{--fix:88px;--g:5px;--w:min(80px,(100cqw - var(--fix))/6.8);--z:calc(var(--w)*.9);--kh:calc(var(--z)*.72);--kp:max(27px,var(--z)*.47);max-width:calc(80px*6.8 + var(--fix));margin-inline:auto}
+.mat{display:grid;gap:6px;padding:8px;grid-template-columns:var(--z) minmax(0,1fr) var(--z);grid-template-areas:"line field deck" "line low log" "niji niji niji"}
+#op{grid-template-areas:"niji niji niji" "log low line" "deck field line"}
+.fld{grid-area:field;position:relative;display:grid;align-content:center;padding:4px 5px;border:2px solid light-dark(#ffffffd9,#ffffff80);border-radius:8px;background:light-dark(#ffffff66,#ffffff12)}
+.fl{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--sub);pointer-events:none}
+.row{position:relative;display:flex;gap:var(--g);justify-content:space-between;min-height:calc(var(--w)*1.4 + 34px)}#op .row,#op .low,#op .niji{flex-direction:row-reverse}
+.low{grid-area:low;display:flex;justify-content:space-between;align-items:center}
+.zc{--w:var(--z);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#op .zc{flex-direction:column-reverse}.zc .c .f,.zc .c .p{display:none}#tbl .zc .c.C .n{font-size:9px}
+.dkp{grid-area:deck}.lgp{grid-area:log}.pl{position:relative;margin-bottom:var(--t)}
+.zl{display:block;font-size:10px;line-height:1.1;font-weight:800;white-space:nowrap;text-align:center;color:var(--sub)}.un{font-size:11px;line-height:1.1;font-weight:700;white-space:nowrap}
+.c.ez,.t3 #tbl .c.ez.ez{border-style:dashed;border-color:var(--line);background:none;box-shadow:none}
+.cn{position:absolute;left:50%;bottom:3px;translate:-50% 0;min-width:24px;padding:0 5px;border-radius:9px;background:#0b1526e6;color:#fff;font-size:13px;line-height:18px;text-align:center;pointer-events:none}
+.c.db{align-items:center;justify-content:center;background:#0c0e14;border-color:#d9dfeb}.c.db i{font-style:normal;font-size:10px;line-height:1.2;font-weight:800;text-align:center;margin-bottom:14px;color:transparent;background:linear-gradient(90deg,var(--R),var(--O),var(--Y),var(--G),var(--B),var(--V));-webkit-background-clip:text;background-clip:text}
+/* 山の厚み。3Dの奥側はカードごと180度回っているので、影の向きを逆にする */
+.pl .c:not(.ez),.t3 #tbl .pl .c:not(.ez,.sel,.hint,.land){box-shadow:0 var(--t) 0 #aeb8c8,0 calc(var(--t) + 1px) 0 #12293a}.t3 #tbl #op .pl .c:not(.ez){box-shadow:0 calc(var(--t)*-1) 0 #aeb8c8,0 calc(var(--t)*-1 - 1px) 0 #12293a}
+.sn{margin-top:auto;padding:0 2px;border-radius:3px;background:#0b1526e6;color:#fff;font-size:9px;line-height:1.2;max-height:2.4em;overflow:hidden;overflow-wrap:anywhere}
+.clr{grid-area:line;display:flex;flex-direction:column;align-items:center;justify-content:center}.k{position:relative;flex:none;width:100%;height:var(--kh);font-size:14px;line-height:1}.k+.k{margin-top:calc(var(--kp) - var(--kh))}.clr .zl{margin-top:3px}
+.k.can{z-index:1;outline:3px solid var(--hot);outline-offset:-2px;animation:kcan 1.4s infinite}.k.hint{z-index:2;box-shadow:0 0 0 4px #ffd400}@keyframes kcan{50%{filter:brightness(1.3)}}
+.niji{grid-area:niji;display:flex;gap:2px}.niji i{position:relative;isolation:isolate;flex:1;height:17px;border-radius:4px;overflow:hidden;font-style:normal;font-size:11px;line-height:17px;font-weight:800;text-align:center;color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000}.niji i::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--k);opacity:.28}.niji i.on{box-shadow:inset 0 0 0 1px #fff}.niji i.on::before{opacity:1}
+.t3 #op .zl,.t3 #op .fl{rotate:180deg}
 </style>
 <style>
 /* ---- スマホ用の調整はここにまとめる（ほかの style より後に置くこと） */
@@ -188,12 +208,13 @@ header{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;paddin
 .pc{grid-template-columns:72px minmax(0,1fr);padding:9px}.pc .c{--w:72px}.pc .fx,.li2 .fx,.sum .fx{font-size:14px!important;line-height:1.55!important;margin:4px 0!important}.pc .st .b{width:56px}
 /* 対戦 */
 #game{padding:0 8px calc(290px + env(safe-area-inset-bottom));gap:10px}.side{padding:6px;margin-bottom:6px;border-radius:16px}.bar{gap:0 10px;font-size:13px}.bar b{font-size:15px}.bar button{min-height:40px;padding:4px 6px}
-.clr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 5px;margin:5px 0;font-size:12px}.clr>span:first-child{grid-area:1/1/2/3}.clr .niji{grid-area:1/3/2/-1;margin:0;justify-content:end;white-space:nowrap}.niji i{width:13px;height:13px}.k{width:100%;height:44px;grid-row:2}
-.row{gap:4px;justify-content:space-around}.zone>div{width:auto;min-width:46px}#hand{margin-inline:-6px;padding:16px 8px 8px;overscroll-behavior-x:contain}
+/* 盤面：幅390pxで、フィールドのカードは約48px、カラーラインは27px間隔 */
+#tbl{--fix:46px;--g:3px}.mat{gap:4px;padding:5px 4px}.fld{padding:3px 2px;border-width:1px}.zl{font-size:8px}#tbl .slot small{display:block;font-size:9px;line-height:1.1}#tbl .c{font-size:9px;border-width:1px}#tbl .c .t,#tbl .c .p{font-size:12px}#tbl .dots i{width:6px;height:6px}
+#hand{margin-inline:-6px;padding:16px 8px 8px;overscroll-behavior-x:contain}
 aside{gap:8px}#log{order:-1;max-height:44vh;border-radius:16px;padding:8px}#det{border-radius:16px;padding:12px}#det h3{font-size:18px}#det p{font-size:15px}
 #act{padding-top:7px;padding-bottom:calc(8px + env(safe-area-inset-bottom));max-height:62vh;max-height:62dvh;overflow-y:auto;overscroll-behavior:contain}#msg{font-size:15px;line-height:1.4}#last{font-size:12px}#why{font-size:13px}#sel{font-size:14px;max-height:112px}#btns .b{flex:1 1 auto;min-height:48px;padding:6px 12px;font-size:15px;line-height:1.25}#tray{padding:16px 6px 8px;overscroll-behavior-x:contain}
 /* フェーズ表示は2段（ターンと3Dボタン／5つのステップ）。3Dは傾きを弱める */
-#phb{flex-wrap:wrap;gap:3px 8px;padding:3px 0 5px}#pht{flex:1;max-width:none}#phl{order:1;flex:1 0 100%;gap:3px}#phl li{padding:2px 0;font-size:clamp(10px,3.1vw,13px)}#ban{padding:8px 18px}.t3 #tbl{transform:rotateX(18deg);padding:2px;border-width:2px 2px 6px;border-radius:14px}.t3 #tbl .k+.k{margin-left:0}.t3 #tbl .k:not(:last-of-type){width:calc(100% + 9px)}
+#phb{flex-wrap:wrap;gap:3px 8px;padding:3px 0 5px}#pht{flex:1;max-width:none}#phl{order:1;flex:1 0 100%;gap:3px}#phl li{padding:2px 0;font-size:clamp(10px,3.1vw,13px)}#ban{padding:8px 18px}.t3 #tbl{transform:rotateX(14deg);padding:2px;border-width:2px 2px 6px;border-radius:14px}
 /* ダイアログ。見出しと「閉じる」は上に固定 */
 dialog{width:calc(100vw - 16px);max-width:none;max-height:90vh;max-height:90dvh;padding:0 12px 14px;border-radius:16px;overscroll-behavior:contain}dialog .hd{position:sticky;top:0;z-index:3;margin:0 -12px 8px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}dialog .hd h2{font-size:18px}#dx{flex:none;min-width:88px}#db .b{padding:6px 12px;font-size:14px}
 .li{grid-template-columns:72px minmax(0,1fr);gap:10px}.li .c{--w:72px}.li .c.C{width:72px;height:52px}.li h3{font-size:16px}.li .fx{font-size:15px!important;line-height:1.55!important}
@@ -204,9 +225,9 @@ dialog{width:calc(100vw - 16px);max-width:none;max-height:90vh;max-height:90dvh;
 <main id="lobby" hidden><h2>対戦部屋</h2><p id="lst" aria-live="polite"></p><div id="code2"></div><div class="row2"><button class="b" id="cplink">招待リンクをコピー</button><button class="b" id="cpspec" hidden>観戦リンクをコピー</button><button class="b" id="outroom">部屋を出る</button></div><p id="spn" aria-live="polite" hidden></p><div id="seats"></div><div class="row2" id="mydk"><label for="ldk">使うデッキ<select id="ldk"></select></label><button class="b go" id="ready">このデッキで準備完了</button></div></main>
 <dialog id="dlg"><div class="hd"><h2 id="dt"></h2><button class="b" id="dx">閉じる</button></div><div id="db"></div></dialog>
 <input type="file" id="file" accept="image/*" multiple hidden>
-<script src="cards.js?v=5"></script><script src="booster.js?v=5"></script><script src="engine.js?v=6"></script><script src="effects.js?v=4"></script><script src="ai.js?v=4"></script><script src="decks.js?v=5"></script><script src="own.js?v=2"></script><script src="filter.js?v=1"></script><script src="spec.js?v=1"></script><script src="ui.js?v=16"></script>
+<script src="cards.js?v=5"></script><script src="booster.js?v=5"></script><script src="engine.js?v=6"></script><script src="effects.js?v=4"></script><script src="ai.js?v=4"></script><script src="decks.js?v=5"></script><script src="own.js?v=2"></script><script src="filter.js?v=1"></script><script src="spec.js?v=1"></script><script src="ui.js?v=17"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="../firebase-config.js"></script><script src="sync.js?v=3"></script><script src="online.js?v=8"></script>
+<script src="../firebase-config.js"></script><script src="sync.js?v=3"></script><script src="online.js?v=9"></script>
 </body></html>
