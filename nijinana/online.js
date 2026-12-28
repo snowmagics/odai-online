@@ -1,12 +1,23 @@
 // オンライン対戦。通信はふたり盤と同じ Firebase（futari/部屋番号）を使う。
 // 部屋の中身は1つのJSON：{game,ver,p:[uid],n:[名前],dk:[デッキ],st:{seed,first,decks},rec:[選択],undo}
 // 盤面は送らず、乱数の種と選択の記録だけを共有して、両方の端末で同じ対戦を再生する。
-(()=>{const VER=1,N=window.NN,$=N.$,esc=N.esc;let ME=null,FB=null,cur=null,err='';
+(()=>{const VER=1,N=window.NN,$=N.$,esc=N.esc;let ME=null,FB=null,AU=null,cur=null,err='';
 const say=t=>{$('onst').textContent=t||''},clean=(t,n)=>String(t||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,n);
 const myName=()=>clean($('nm').value,12)||'ななし';$('nm').value=clean(N.store.get('nn-name'),12);$('nm').oninput=()=>N.store.set('nn-name',$('nm').value);
 const ready=(async()=>{const cfg=window.FIREBASE_CONFIG;if(!cfg?.apiKey||!window.firebase)return false;
- try{const app=firebase.initializeApp(cfg,'nijinana');const auth=app.auth();FB=app.database();await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+ try{const app=firebase.initializeApp(cfg,'nijinana');const auth=AU=app.auth();FB=app.database();await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
   const u=await new Promise(r=>{const un=auth.onAuthStateChanged(x=>{un();r(x)})})||(await auth.signInAnonymously()).user;ME=u.uid;return true}catch(e){console.warn(e);return false}})();
+// ---- Googleログイン（所持カードとデッキの同期。画面と中身は sync.js）
+// 利用者が変わったら、部屋で使う ME も合わせる。前のuidで入っていた部屋からは出る
+function setUser(u){if(u&&u.uid!==ME){if(cur){leave(true,true);N.start();say('ログインの状態が変わったので、部屋を出ました。「部屋に戻る」から入り直せます。')}ME=u.uid}window.NNsync?.user(u,FB)}
+const quit=()=>{if(cur){leave();N.start()}};
+if(window.NNsync)NNsync.api={async login(){const p=new firebase.auth.GoogleAuthProvider(),u=AU.currentUser;p.setCustomParameters({prompt:'select_account'});
+  if(u?.isAnonymous)try{await u.linkWithPopup(p)}catch(e){if(!['auth/credential-already-in-use','auth/email-already-in-use'].includes(e.code)||!e.credential)throw e;quit();await AU.signInWithCredential(e.credential)}
+  else await AU.signInWithPopup(p);setUser(AU.currentUser)},
+ async logout(){quit();await AU.signOut();NNsync.user(null,FB);setUser((await AU.signInAnonymously()).user)}};
+ready.then(ok=>{if(!ok){window.NNsync?.off('サーバーにつながらないため、今は同期できません。この端末の中では今までどおり使えます。');return}
+ // 別のタブでのログイン・ログアウトもここに届く。ログアウトのまま残ったら匿名に戻す
+ AU.onAuthStateChanged(u=>{setUser(u);if(!u)setTimeout(()=>{if(!AU.currentUser)AU.signInAnonymously().catch(e=>console.warn(e))},3000)})});
 $('online').hidden=false;say('サーバーにつないでいます…');
 ready.then(ok=>{say(ok?'つながりました。':'サーバーにつながりません。通信環境を確かめて、再読み込みしてください。');if(ok)route()});
 // ---- 届いたデータの検査
@@ -20,7 +31,7 @@ function tx(f){if(!cur)return Promise.resolve(false);const c=cur;let did=false;r
 const rid=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(5));return[...b].map(x=>a[x%a.length]).join('')};
 async function make(){if(!await ready)return;say('部屋を作っています…');for(let t=0;t<5;t++){const c=rid(),r=await FB.ref('futari/'+c+'/d').transaction(raw=>raw===null?JSON.stringify({game:'nijinana',ver:VER,p:[ME,''],n:[myName(),''],dk:[null,null],st:null,rec:[],undo:null,seq:1}):undefined).catch(()=>null);
   if(r?.committed){FB.ref('futari/'+c+'/ts').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{});enter(c);return}}say('部屋を作れませんでした。もう一度お試しください。')}
-function leave(back=true){if(!cur)return;const c=cur;cur=null;for(const f of c.offs)f();c.on.onDisconnect().cancel().catch(()=>{});c.on.remove().catch(()=>{});N.drop();if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(!back)N.store.set('nn-room',null)}
+function leave(back=true,moved=false){if(!cur)return;const c=cur;cur=null;for(const f of c.offs)f();if(!moved)c.on.onDisconnect().cancel().catch(()=>{});c.on.remove().catch(()=>{});N.drop();if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(!back)N.store.set('nn-room',null)}
 async function enter(code){code=code.toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code)){say('部屋番号は、英数字5文字です。');return}if(!await ready)return;leave();say('');
  const ref=FB.ref('futari/'+code),c={code,ref,on:ref.child('on/'+ME),offs:[],online:new Set([ME]),d:null,msg:'',tried:false};cur=c;c.net=netOf(c);
  const sub=(r,f)=>{r.on('value',f,()=>{say('部屋を読み込めませんでした。');if(cur===c){leave();N.start()}});c.offs.push(()=>r.off('value',f))};
