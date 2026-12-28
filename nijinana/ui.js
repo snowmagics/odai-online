@@ -173,22 +173,33 @@ $('build').onclick=e=>{const b=e.target.closest('[data-e],[data-ch],[data-a],[da
  case'fix':for(const k of badOf())delete D.m[k];chg();$('out').textContent='使えないカードを外しました。';break;case'clear':last=null;D.m={};chg();break;case'del':if(!del){del=1;b.textContent='本当に削除する';return}decks=decks.filter(x=>x!==D);saveD();if(my==='my:'+D.id)my='SD04';D=null;start()}};
 // ---- 所持カード。ov＝レアリティ違いごとの枚数（nn-own、形式は own.js）、own＝番号ごとの合計
 let ov={},own={},ofl={q:'',o:false,f:newF()},ocl=0;{const s=store.get('nn-own')||{};ov=ownNorm(s);own=totals(ov);if(Object.values(s).some(v=>typeof v==='number')){store.set('nn-own-old',s);store.set('nn-own',ov)}}
-const saveO=()=>{store.set('nn-own',ov);window.NNsync?.changed()},setO=(k,r,n)=>{const v=ov[k]??={};n=cntOk(n);if(n)v[r]=n;else delete v[r];own[k]=sumV(v);if(!own[k]){delete ov[k];delete own[k]}},TO=['C','L','E','S','K'],TYO={...TY,K:'カラー'};
-function oview(){clearTimeout(tm);ocl=0;view('own');
- $('od').innerHTML=`<div id="osync"></div><div id="osum"></div><div class="act2"><button class="b go" data-o="mk">所持カードからデッキを作る</button>${ks.map(d=>`<button class="b" data-set="${d}">＋ ${DECKS[d].name}（${d}）1セット分を追加</button>`).join('')}<button class="b" data-o="clr">所持をすべて消す</button></div><p class="ld">スターターの1セット分は、チャンネル1枚、メイン50枚（Nは各4枚、SDRは通常1枚と★1枚）、カラー7色を各1枚です。プロモパックのランダム1枚は含めていないので、手で登録してください。</p><p id="omsg" aria-live="polite"></p>
+// sets＝スターターの追加回数、slast＝直前の追加（取り消し用）、arm＝追加の確認待ち
+let sets=setNorm(store.get('nn-sets')),slast=lastNorm(store.get('nn-set-last'),sets),arm=null;
+const saveS=()=>{store.set('nn-sets',sets);store.set('nn-set-last',slast)},disarm=()=>{clearTimeout(arm?.t);arm=null};
+const saveO=()=>{store.set('nn-own',ov);saveS();window.NNsync?.changed()},setO=(k,r,n)=>{const v=ov[k]??={};n=cntOk(n);if(n)v[r]=n;else delete v[r];own[k]=sumV(v);if(!own[k]){delete ov[k];delete own[k]}},TO=['C','L','E','S','K'],TYO={...TY,K:'カラー'};
+function oview(){clearTimeout(tm);ocl=0;disarm();view('own');
+ $('od').innerHTML=`<div id="osync"></div><div id="osum"></div><div class="act2"><button class="b go" data-o="mk">所持カードからデッキを作る</button><button class="b" data-o="clr">所持をすべて消す</button></div><details class="osd"><summary>スターターを1セット分まとめて追加<small id="osn"></small></summary><div id="osets"></div><p class="ld">スターターの1セット分は、チャンネル1枚、メイン50枚（Nは各4枚、SDRは通常1枚と★1枚）、カラー7色を各1枚です。プロモパックのランダム1枚は含めていないので、手で登録してください。追加回数は、回数の記録を始めてからの分です。</p></details><p id="omsg" aria-live="polite"></p>
  <div class="oflt"><input id="oq" type="search" placeholder="名前・#・番号で探す" aria-label="所持カードを探す" value="${esc(ofl.q)}">${fsortH(ofl.f,'of')}${fbtnH(ofl.f,'of')}<label class="ck" for="oo"><input type="checkbox" id="oo" ${ofl.o?'checked':''}>所持だけ</label>${fpanelH(ofl.f,'of',1)}</div><div id="olist"></div>`;
- $('oq').oninput=e=>{ofl.q=e.target.value;olist()};$('oo').onchange=e=>{ofl.o=e.target.checked;olist()};osum();olist();fwire(ofl.f,'of','olist',()=>{osum();olist()});window.NNsync?.draw()}
+ $('oq').oninput=e=>{ofl.q=e.target.value;olist()};$('oo').onchange=e=>{ofl.o=e.target.checked;olist()};osum();osetsD();olist();fwire(ofl.f,'of','olist',()=>{osum();olist()});window.NNsync?.draw()}
+// スターターの追加ボタンと回数。描き直してもフォーカスを保つ
+function osetsD(){const e=$('osets'),f=e.contains(document.activeElement)&&document.activeElement.dataset.set,n=Object.values(sets).reduce((a,b)=>a+b,0);$('osn').textContent=n?`追加済み 計${n}回`:'';
+ e.innerHTML=ks.map(d=>{const a=arm?.d===d;return`<div class="osr"><button class="b ${a?'go':''}" data-set="${d}">${a?`${DECKS[d].name}：本当に1セット分（58枚）を追加する？`:`＋ ${DECKS[d].name}（${d}）1セット分を追加`}</button><span>追加済み ${sets[d]||0}回</span></div>`}).join('')+(slast?`<button class="b" data-o="unset">直前の追加を取り消す（${DECKS[slast.d].name} 1セット分）</button>`:'');
+ if(f)e.querySelector(`[data-set="${f}"]`).focus({preventScroll:true})}
 // 種類とレアリティの集計。押すと絞り込みパネルの同じ条件が切り替わる（選択状態は共通）
 function osum(){const all=OKEYS,prs=(k,v)=>v?ofl.f[k].includes(v):!ofl.f[k].length,chip=(a,v,t,f)=>{const l=all.filter(f),h=l.filter(k=>own[k]);return`<button class="osc" data-${a}="${v}" aria-pressed="${prs('type',v)}"><b>${t}</b><span>${h.length}/${l.length}種</span><span>${h.reduce((s,k)=>s+own[k],0)}枚</span></button>`},vs=all.flatMap(k=>varsOf(k).map(r=>[r,ov[k]?.[r]||0])),rchip=(v,t)=>{const l=vs.filter(x=>!v||x[0]===v);return`<button class="osc" data-or="${v}" aria-pressed="${prs('rar',v)}"><b>${t}</b><span>${l.filter(x=>x[1]).length}/${l.length}種</span><span>${l.reduce((s,x)=>s+x[1],0)}枚</span></button>`};
  $('osum').innerHTML=`<h3>種類</h3><div class="oss">${chip('oy','','すべて',()=>true)}${TO.map(t=>chip('oy',t,TYO[t],k=>OCARD(k).type===t)).join('')}</div><h3>レアリティ</h3><div class="oss">${rchip('','すべて')}${VORD.map(r=>rchip(r,r)).join('')}</div>`}
 function olist(){const q=ofl.q.trim().replace('＃','#'),l=OKEYS.filter(k=>{const d=OCARD(k);return fmatch(d,ofl.f,1)&&(!ofl.o||(ofl.f.rar.length?ofl.f.rar.some(r=>ov[k]?.[r]):own[k]))&&(!q||(k+d.name+d.tags.map(t=>'#'+t).join('')).includes(q))}),nm=d=>d.type==='K'?d.name:cnm(d.no),row=k=>{const d=OCARD(k),n=own[k]||0;return`<div class="oc ${n?'in':''}"><button class="oi" data-v="${k}" aria-label="${d.name}の効果を見る"><span data-im="${k}">${imIn(k)}</span></button><div><b>${nm(d)}</b><small>${k}・${d.cls}・合計<span class="ot">${n}</span>枚</small>${varsOf(k).map(r=>{const c=ov[k]?.[r]||0;return`<div class="st"><span>${r}</span><button class="b" data-om="${k}" data-r="${r}" aria-label="${d.name}（${k}）${r}の所持を減らす" ${c?'':'disabled'}>−</button><b>${c}</b><button class="b" data-op="${k}" data-r="${r}" aria-label="${d.name}（${k}）${r}の所持を増やす" ${c>98?'disabled':''}>＋</button></div>`}).join('')}</div></div>`};
  $('olist').innerHTML=`<p>${l.length}種を表示中${l.length?'':'　条件に合うカードがありません。'}</p>`+(ofl.f.sort!=='std'?`<div class="ogr">${l.sort((a,b)=>FSORT[ofl.f.sort](OCARD(a),OCARD(b))).map(row).join('')}</div>`:TO.map(t=>VORD.map(r=>{const a=l.filter(k=>OCARD(k).type===t&&OCARD(k).rar===r).sort();return a.length?`<h3>${TYO[t]}・${r}（${a.length}種）</h3><div class="ogr">${a.map(row).join('')}</div>`:''}).join('')).join(''))}
 $('own').onclick=e=>{const b=e.target.closest('[data-oy],[data-or],[data-o],[data-set],[data-om],[data-op],[data-v]');if(!b)return;const d=b.dataset;
- if(d.o==='clr'){if(!ocl){ocl=1;b.textContent='本当にすべて消す';return}ov={};own={};saveO();oview();$('omsg').textContent='所持カードをすべて消しました。';return}
+ if(arm&&d.set!==arm.d){disarm();osetsD()}
+ if(d.o==='clr'){if(!ocl){ocl=1;b.textContent='本当にすべて消す';return}ov={};own={};sets={};slast=null;saveO();oview();$('omsg').textContent='所持カードをすべて消しました。';return}
  if(ocl){ocl=0;document.querySelector('[data-o=clr]').textContent='所持をすべて消す'}
  if(d.v){inList=false;const c=COLC[d.v];if(c)show(`カラーカード（${c.name}）`,[],`<img src="${c.im}" alt="" style="display:block;max-width:100%;border-radius:12px"><p class="sbt">${c.no}　レアリティ ${c.rar}</p>`);else show(CARDS[d.v].name,[d.v]);return}
  if(d.o==='mk'){edit(null,1);return}
- if(d.set){const m=starterSet(d.set);for(const k in m)for(const r in m[k])setO(k,r,(ov[k]?.[r]||0)+m[k][r]);saveO();osum();olist();$('omsg').textContent=`${DECKS[d.set].name}（${d.set}）のスターター1セット分を追加しました。`;return}
+ // 1回目で確認に変わり、5秒以内にもう1回押すと追加する。素早い2度押しは誤操作とみなして無視する
+ if(d.set){if(!arm){arm={d:d.set,at:Date.now(),t:setTimeout(()=>{arm=null;if($('osets'))osetsD()},5000)};osetsD();return}if(Date.now()-arm.at<500)return;disarm();
+  const r=addStarter(ov,sets,d.set);ov=r.own;own=totals(ov);sets=r.sets;slast=r.last;saveO();osum();osetsD();olist();$('omsg').textContent=`${DECKS[d.set].name}（${d.set}）のスターター1セット分を追加しました。`;return}
+ if(d.o==='unset'){if(!slast)return;const l=slast,r=undoStarter(ov,sets,l);ov=r.own;own=totals(ov);sets=r.sets;slast=null;saveO();osum();osetsD();olist();$('omsg').textContent=`${DECKS[l.d].name}（${l.d}）の直前の1セット分を取り消しました。`;return}
  const k=d.om||d.op;if(k){setO(k,d.r,(ov[k]?.[d.r]||0)+(d.op?1:-1));saveO();osum();const n=ov[k]?.[d.r]||0,r=b.closest('.st'),c=b.closest('.oc');c.classList.toggle('in',!!own[k]);c.querySelector('.ot').textContent=own[k]||0;r.querySelector('b').textContent=n;r.querySelector('[data-om]').disabled=!n;r.querySelector('[data-op]').disabled=n>98;return}
  const a=d.oy!=null?'oy':'or',fk=a==='oy'?'type':'rar';if(d[a])ftoggle(ofl.f,fk,d[a]);else ofl.f[fk]=[];fsync(ofl.f,'of');osum();olist();document.querySelector(`[data-${a}="${d[a]}"]`)?.focus({preventScroll:true})};
 $('ownb').onclick=()=>{if(net)net.leave();oview()};
@@ -199,8 +210,8 @@ window.NN={$,store,esc,view,start,deckOf,raw,CARDS,ids:()=>[...decks.map(d=>'my:
   if(same){for(const a of r.slice(rec.length)){g.answer(a);rec.push(a)}}else{o=oo;notes=[];focus=null;replay(r)}sel=[];if($('game').hidden)view('game');loop()},
  check(a){const t=new Game(o);for(const x of rec)t.answer(x);t.answer(a)},get g(){return g},get rec(){return rec},lastMine,redraw(){if(g&&!$('game').hidden)draw()},drop(){net=null;g=null;me=0},
  // 同期（sync.js）用。apply は開始画面か所持カードの画面にいる時だけ呼ばれる
- data:()=>({own:ov,decks}),persist(){store.set('nn-own',ov);store.set('nn-decks',decks)},
- apply(x){const y=scrollY;ov=ownNorm(x.own);own=totals(ov);decks=deckNorm(x.decks);D=null;this.persist();if(!$('own').hidden){osum();olist()}else if(!$('start').hidden){start();scrollTo(0,y)}}};
+ data:()=>({own:ov,decks,sets}),persist(){store.set('nn-own',ov);saveS();store.set('nn-decks',decks)},
+ apply(x){const y=scrollY;ov=ownNorm(x.own);own=totals(ov);decks=deckNorm(x.decks);sets=setNorm(x.sets);slast=lastNorm(slast,sets);D=null;this.persist();if(!$('own').hidden){osum();osetsD();olist()}else if(!$('start').hidden){start();scrollTo(0,y)}}};
 start();
 window.__nn={get g(){return g},get me(){return me},put,think};
 }

@@ -26,6 +26,7 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;
 .arc{width:45%;flex:none;display:block}.chi{display:block;width:100%;aspect-ratio:320/229;border-radius:10px;overflow:hidden;background:var(--bg)}.chi img{display:block;width:100%;height:100%;object-fit:cover}.dk b{overflow-wrap:anywhere}.tp{display:flex;gap:8px;align-items:center;justify-content:space-between}.tp>span{flex:1;display:grid;gap:2px;line-height:1.3;overflow-wrap:anywhere}.tp strong{font-weight:800;color:var(--sub)}.set{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:18px}.set label{display:grid;font-size:14px;font-weight:700;gap:3px}.set select{min-height:44px;font-size:16px;border:0;border-radius:12px;padding:0 10px;background:var(--card)}
 </style>
 <header><h1>にじなな練習卓</h1><button class="b" id="undo">1手戻す</button><button class="b" id="hint" aria-pressed="false">おすすめ</button><button class="b" id="mk">デッキを作る</button><button class="b" id="ownb">所持カード</button><button class="b" id="cards">カード一覧</button><button class="b" id="rules">遊び方</button><button class="b" id="new">新しい対戦</button></header>
+<button id="syline" hidden></button>
 <p id="synote" role="status" hidden></p>
 <main id="start">
 <h2>どのデッキで練習する？</h2>
@@ -97,6 +98,11 @@ dialog{border:0;border-radius:20px;width:min(860px,94vw);max-height:88vh;backgro
 @media(max-width:600px){.osc{padding:5px 9px;font-size:13px}}
 #own .st{gap:6px;margin-top:0;padding-top:4px}#own .st>span{width:54px;flex:none;font-size:13px;font-weight:700}#own .st>b{min-width:24px;text-align:center}#own .st .b{width:46px;flex:none}
 #osync{background:var(--mine);border-radius:20px;padding:12px 16px;margin:10px 0}#osync h3{margin:0 0 4px}#osync p{margin:4px 0;font-size:15px;overflow-wrap:anywhere}#osync .act2{margin-top:8px}#osync .sm{font-weight:700;color:var(--hot)}#synote{max-width:1208px;margin:4px auto;padding:8px 16px;border-radius:14px;background:var(--mine);font-size:14px;font-weight:700}#synote[hidden]{display:none}
+/* 同期の控えめな表示：#syline＝ページ上部の1行、#osync.min＝所持カードタブの1行 */
+#syline{display:flex;max-width:calc(100% - 32px);margin:0 16px 0 auto;padding:2px 0;border:0;background:none;font-size:12px;line-height:20px;color:var(--sub);white-space:nowrap}#syline[hidden]{display:none}#syline:disabled{cursor:default}#syline.ng{color:var(--hot);font-weight:700}#syline span:first-child{overflow:hidden;text-overflow:ellipsis}#syline span:last-child{flex:none}
+@media(min-width:1240px){#syline{margin-right:calc((100% - 1240px)/2 + 16px)}}
+#osync.min{background:none;padding:0;margin:4px 0}.syr{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13px;line-height:1.4;color:var(--sub);overflow-wrap:anywhere}.syo{flex:none;min-height:36px;padding:2px 12px;border:0;border-radius:18px;background:var(--card);color:var(--ink);font-size:13px;font-weight:700}.syo.go{background:var(--hot);color:var(--onhot)}.syo:disabled{opacity:.45}
+.osd{margin-top:10px}.osd summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 0}.osd summary small{margin-left:10px;color:var(--sub)}#osets{display:grid;gap:8px;justify-items:start}.osr{display:flex;gap:10px;align-items:center;max-width:100%}.osr span{flex:none;font-size:13px;font-weight:700}#osets .b{font-size:14px}
 </style>
 <main id="own" hidden><h2>所持カード</h2><div id="od"></div></main>
 <style>
@@ -117,7 +123,7 @@ header{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;paddin
 .decks{gap:8px;margin:8px 0}.dk{border-width:3px;border-radius:14px}.dk>button{padding:6px 6px 2px;gap:4px;font-size:12px;line-height:1.4;border-radius:11px}.dk b{font-size:15px}.tp{gap:4px}.dk .ed{padding:4px 6px;font-size:13px}.chi{border-radius:8px}
 /* 所持カード */
 #own,#build,#lobby{padding:2px 12px 48px}#own h2,#build h2,#lobby h2{font-size:22px;margin:6px 0 8px}#own h3,#build h3{font-size:16px}#own h3{margin:12px 0 6px}
-#own .act2{display:grid;grid-template-columns:minmax(0,1fr)}#osync{padding:12px;border-radius:16px}#osync .b{width:100%}
+#own .act2{display:grid;grid-template-columns:minmax(0,1fr)}#osync{padding:12px;border-radius:16px}#osync .b{width:100%}#osync.min{padding:0}#osets{justify-items:stretch}.osr .b{flex:1}
 .oss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#osum .oss:last-child{grid-template-columns:repeat(5,minmax(0,1fr))}.osc{border-width:2px;border-radius:10px;padding:4px 2px;text-align:center;font-size:11px;line-height:1.3}.osc b{font-size:13px}
 .oflt,.flt{margin-inline:-12px;padding:6px 12px;gap:6px;z-index:3;box-shadow:0 5px 8px -6px #0006}.oc{grid-template-columns:58px minmax(0,1fr);padding:7px 10px;font-size:14px;line-height:1.3}.oc small{font-size:12px}.oi{align-self:start}
 #own .st{gap:8px;padding-top:3px}#own .st>span{flex:1;width:auto}#own .st .b{width:56px;min-height:40px}#own .st>b{min-width:28px}
@@ -144,9 +150,9 @@ dialog{width:calc(100vw - 16px);max-width:none;max-height:90vh;max-height:90dvh;
 <main id="lobby" hidden><h2>対戦部屋</h2><p id="lst" aria-live="polite"></p><div id="code2"></div><div class="row2"><button class="b" id="cplink">招待リンクをコピー</button><button class="b" id="outroom">部屋を出る</button></div><div id="seats"></div><div class="row2" id="mydk"><label for="ldk">使うデッキ<select id="ldk"></select></label><button class="b go" id="ready">このデッキで準備完了</button></div></main>
 <dialog id="dlg"><div class="hd"><h2 id="dt"></h2><button class="b" id="dx">閉じる</button></div><div id="db"></div></dialog>
 <input type="file" id="file" accept="image/*" multiple hidden>
-<script src="cards.js?v=5"></script><script src="booster.js?v=5"></script><script src="engine.js?v=4"></script><script src="effects.js?v=4"></script><script src="ai.js?v=4"></script><script src="decks.js?v=5"></script><script src="own.js?v=1"></script><script src="filter.js?v=1"></script><script src="ui.js?v=9"></script>
+<script src="cards.js?v=5"></script><script src="booster.js?v=5"></script><script src="engine.js?v=4"></script><script src="effects.js?v=4"></script><script src="ai.js?v=4"></script><script src="decks.js?v=5"></script><script src="own.js?v=2"></script><script src="filter.js?v=1"></script><script src="ui.js?v=10"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="../firebase-config.js"></script><script src="sync.js?v=1"></script><script src="online.js?v=6"></script>
+<script src="../firebase-config.js"></script><script src="sync.js?v=2"></script><script src="online.js?v=6"></script>
 </body></html>
