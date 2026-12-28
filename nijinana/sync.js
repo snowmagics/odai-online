@@ -8,7 +8,7 @@ const parse=raw=>{if(raw===null||raw===undefined)return null;let d;try{d=JSON.pa
 // 所持・デッキと base は必ず組で保存する（同じブラウザの別タブと食い違わないように）
 const save=()=>{if(s?.mode!=='on')return;N.persist();N.store.set('nn-sync',{uid:s.uid,base:s.base,at:s.at})};
 // 対戦中・部屋・デッキ編集中は画面の中身を差し替えない
-const safe=()=>!$('start').hidden||!$('own').hidden;
+const safe=()=>!$('start').hidden||!$('own').hidden||N.listing;
 const at=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${d.getMonth()+1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`};
 const say=x=>`所持${Object.values(totals(x.own)).reduce((a,b)=>a+b,0)}枚・デッキ${x.decks.length}個`;
 function status(){if(s.err)return s.err;if(s.mode==='choose')return'同期する内容を選んでください。選ぶまで、どちらの内容も変わりません。';if(s.live===false)return'オフラインです。変更はこの端末に保存し、つながると自動で同期します。';if(s.mode!=='on')return'同期の準備をしています…';if(s.dirty)return'変更を保存しています…';return`同期済み（${at(s.at)}）`}
