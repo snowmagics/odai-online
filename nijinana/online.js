@@ -73,7 +73,12 @@ function netOf(c){const foe=()=>nameOf(c.d,1-seatOf()),off=()=>!c.online.has(c.d
  async put(a){if(c.sending)return;const n=N.rec.length,s=seatOf();try{N.check(a)}catch{return}c.sending=true;N.redraw();const ok=await tx(d=>{if(!d.st||d.undo||d.rec.length!==n||d.p[s]!==ME)return;d.rec.push(a);return d});c.sending=false;if(cur===c)render();return ok},
  async cancel(){const n=N.rec.length;await tx(d=>{if(!d.st||d.undo||d.rec.length!==n)return;d.rec=d.rec.slice(0,-1);return d})},
  undo(){const to=N.lastMine(),n=N.rec.length,s=seatOf();if(to<0)return;tx(d=>{if(!d.st||d.undo||d.rec.length!==n)return;d.undo={by:s,to};return d})},
- bar(btn){const u=c.d.undo,s=seatOf();if(!u)return;const clr=()=>tx(d=>{if(!d.undo)return;d.undo=null;return d});$('btns').innerHTML='';
+ bar(btn){const u=c.d.undo,s=seatOf();
+  // 対戦中でも観戦リンクを渡せる。未許可なら部屋を作った人（席0）だけ、その場で許可してコピーできる
+  if(okSpec(c.d)||s===0){const e=btn(okSpec(c.d)?'観戦リンクをコピー':'観戦を許可してリンクをコピー',async()=>{if(!okSpec(c.d))await tx(d=>{d.spec=1;return d});
+   const l=location.origin+location.pathname+'#'+c.code+'-spec';try{await navigator.clipboard.writeText(l);e.textContent='コピーしました'}catch{$('msg').textContent=l}
+   setTimeout(()=>{if(e.isConnected)e.textContent=okSpec(c.d)?'観戦リンクをコピー':'観戦を許可してリンクをコピー'},2500)})}
+  if(!u)return;const clr=()=>tx(d=>{if(!d.undo)return;d.undo=null;return d});
   if(u.by===s){$('msg').textContent=`${foe()}さんに「1手戻す」をお願いしています…`;btn('お願いを取り消す',clr)}
   else{$('msg').textContent=`${foe()}さんが「1手戻したい」と言っています。`;btn('いいよ',()=>tx(d=>{if(!d.undo)return;d.rec=d.rec.slice(0,d.undo.to);d.undo=null;return d}),1);btn('このまま続ける',clr)}},
  end(btn){const s=seatOf(),again=()=>{const r=newSt(null,0);tx(d=>{if(!d.st||d.st.seed!==c.d.st.seed)return;d.st={...r,first:1-d.st.first,decks:d.st.decks};d.rec=[];d.undo=null;return d})};if(s<0)return;

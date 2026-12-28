@@ -56,7 +56,7 @@ function draw(){const sp=net?.spec?pubView(g):null,P=sp?sp.p:g.p,pw=c=>sp?c.pw:g
  $('me').innerHTML=line(a,me)+fld(a)+(sp?backs(a):`<div id="hand">${a.hand.map(card).join('')}</div>`)+zone(a,me)+bar(a,me);if(!sp)$('hand').scrollLeft=sc;
  // 行動欄
  const wn=net?.watch()||0;$('last').textContent=(wn?`観戦中 ${wn}人 ｜ `:'')+(sp||g).log.slice(-2).map(l=>(l.g?`${CARDS[l.g.no].name}［${l.g.why}］`:'')+ltxt(l.t)).join('　→　');const vis=new Set([...a.hand,...a.field,...b.field,a.stage,a.set].filter(Boolean).map(c=>c.id)),B=$('btns');B.innerHTML='';
- const btn=(t,f,go,dis)=>{const e=document.createElement('button');e.className='b'+(go?' go':'');e.textContent=t;e.disabled=!!dis;e.onclick=f;B.append(e)};
+ const btn=(t,f,go,dis)=>{const e=document.createElement('button');e.className='b'+(go?' go':'');e.textContent=t;e.disabled=!!dis;e.onclick=f;B.append(e);return e};
  $('tray').innerHTML=r?(r.show?(u=>r.show.map(no=>{const q=r.opts.findIndex((x,i)=>x.c?.no===no&&!u.has(i));if(q>=0)u.add(q);return q>=0?card(r.opts[q].c):face(no,'',`data-no="${no}" style="opacity:.55"`)}))(new Set).join(''):r.opts.filter(x=>x.card&&!vis.has(x.card)).map(x=>card(x.c)).join('')):'';
  $('why').textContent=h?`おすすめ：${h.a.map(i=>lab(r,i)).join('、')||'選ばない'}。${h.why}`:'';
  if(g.over){$('msg').textContent=(sp?who(g.over.w)+'の勝ち！ ':g.over.w===me?'あなたの勝ち！ ':opn+'の勝ち。')+g.over.why;if(net)net.end(btn);else{btn('同じ配りでもう一度',()=>begin(o,lvl,[]),1);btn('新しい対戦',start);btn('最後の1手を戻す',undo)}}
