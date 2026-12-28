@@ -21,8 +21,10 @@ class Game{
  // 記録。{{カード番号}} {{c:色}} {{P:席}} は画面側でカード名・色・あなた/相手に変える。g＝何のカードの何の効果か
  say(p,t,k=''){const s=this.src;if(k==='none'){if(s?.ev)s.ev.none=true}else if(s?.lazy)this.fxUp();this.log.push({p,t,k,turn:this.turn,g:s||null})}
  // 効果の発動を画面に知らせる。lazy＝条件を満たさず終わることがある効果。最初の記録が出た時に知らせる。ev.none＝何も起きなかった
- fxUp(){const s=this.src;s.lazy=false;this.fxEv.push(s.ev={t:'fx',p:s.p,no:s.no,why:s.why})}
- *as(p,no,why,gen,loud){const o=this.src,n=this.log.length;this.src={id:this.gid=(this.gid||0)+1,p,no,why,lazy:!NOFX.includes(why)};if(loud&&this.src.lazy)this.fxUp();const v=yield*gen;if(loud&&this.log.length===n)this.say(p,'何も起きなかった（対象なし、または使わなかった）','none');this.src=o;return v}
+ fxUp(){const s=this.src;s.lazy=false;this.fxEv.push(s.ev={t:'fx',p:s.p,no:s.no,why:s.why,log:s.lg||this.lgs(s.p,s.no)})}
+ // ログを参照する効果の時だけ、その時点のログ（公開情報）を控える。画面の枚数表示用
+ lgs(p,no){return logOf(no)?this.p[p].log.map(c=>c.no):null}
+ *as(p,no,why,gen,loud){const o=this.src,n=this.log.length;this.src={id:this.gid=(this.gid||0)+1,p,no,why,lazy:!NOFX.includes(why)};if(this.src.lazy)this.src.lg=this.lgs(p,no);if(loud&&this.src.lazy)this.fxUp();const v=yield*gen;if(loud&&this.log.length===n)this.say(p,'何も起きなかった（対象なし、または使わなかった）','none');this.src=o;return v}
  note(p,no,why,t,k){const o=this.src;this.src={id:this.gid=(this.gid||0)+1,p,no,why,lazy:true};this.say(p,t,k);this.src=o}
  nm(c){return `{{${c.no}}}`}
  col(c){return c.allc?COLS:CARDS[c.no].col}
