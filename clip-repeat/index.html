@@ -410,12 +410,13 @@ const Core = (() => {
   const KEY = 'clip-repeat.v1';
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const samples = () => [
-    ['The Biggest Dreamer', 19793, 20033],
-    ['カルマ', 20157, 20392],
-    ['DiVE !N', 34666, 34891],
-    ['Bring it on', 34974, 35189],
-    ['透明な心臓が泣いていた', 35340, 35524],
-  ].map(([title, start, end]) => ({id:newId(), videoId:'a0dsQXIVFE0', title, start, end}));
+    ['The Biggest Dreamer', 'a0dsQXIVFE0', 19793, 20033],
+    ['カルマ', 'a0dsQXIVFE0', 20157, 20392],
+    ['DiVE !N', 'a0dsQXIVFE0', 34666, 34891],
+    ['Bring it on', 'a0dsQXIVFE0', 34974, 35189],
+    ['透明な心臓が泣いていた', 'a0dsQXIVFE0', 35340, 35524],
+    ['ホシアイ', 'P_h5TKjO_9k', 1011, 1517],
+  ].map(([title, videoId, start, end]) => ({id:newId(), videoId, title, start, end}));
 
   /* ---- 保存 ---- */
   function load(){
@@ -425,6 +426,11 @@ const Core = (() => {
       const d = raw && JSON.parse(raw);
       if (d && Array.isArray(d.clips)){
         d.clips = d.clips.filter(c => c && c.id && parseUrl(c.videoId) && c.start >= 0 && c.end > c.start);
+        if (!d.sampleV2){
+          if (!d.clips.some(c => c.videoId === 'P_h5TKjO_9k' && c.start === 1011))
+            d.clips.push({id:newId(), videoId:'P_h5TKjO_9k', title:'ホシアイ', start:1011, end:1517});
+          d.sampleV2 = true;
+        }
         return d;
       }
     } catch {}
@@ -433,7 +439,7 @@ const Core = (() => {
   }
   let saveFailed = false;
   function save(){
-    const d = {name:plName, clips:engine.clips, currentId:engine.currentId, shuffle:engine.shuffle, repeatOne:engine.repeatOne};
+    const d = {name:plName, clips:engine.clips, currentId:engine.currentId, shuffle:engine.shuffle, repeatOne:engine.repeatOne, sampleV2:true};
     try { localStorage.setItem(KEY, JSON.stringify(d)); saveFailed = false; }
     catch { if (!saveFailed) toast('この端末に保存できませんでした（プライベートモードなど）'); saveFailed = true; }
   }
