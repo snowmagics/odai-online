@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- YouTube埋め込みはリファラーが無いと Error 153 で止まるので、必ず送る -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>切り抜きリピート</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#e9edeb;--panel:#fff;--ink:#1b2421;--mute:#5a6661;--line:#d3dad6;--soft:#f0f3f1;
+  --accent:#b83c14;--on-accent:#fff;--now:#fbe9e1;--danger:#b3202c;
+  --gap:12px;--btn:56px;
+  --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121614;--panel:#1c2220;--ink:#e9eeeb;--mute:#9caaa4;--line:#333d39;--soft:#262e2b;
+  --accent:#ff8d61;--on-accent:#2a0f04;--now:#3a251c;--danger:#ff8f95;
+}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* 既定＝スマホ縦：上に動画と操作、下のリストだけがスクロール */
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:var(--st) var(--sr) 0 var(--sl)}
+.player{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center;background:#101312;color:#f2f5f3;font-size:14px}
+.cover p{margin:0;max-width:34em}
+.cover a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:#f2f5f3;color:#101312;font-weight:700;text-decoration:none}
+.under{padding:0 10px}
+.seek{display:block;width:100%;height:28px;margin:2px 0 0;accent-color:var(--accent)}
+.controls{display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1fr;gap:6px}
+.controls button{height:var(--btn);border-radius:10px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;line-height:1.2;white-space:nowrap}
+.controls button:active{transform:scale(.97)}
+.controls .main{background:var(--accent);color:var(--on-accent);font-weight:700}
+.controls [aria-pressed=true]{background:var(--now);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
+.controls button:disabled{opacity:.45;cursor:default}
+.solid{fill:currentColor}
+.status{display:flex;gap:8px;height:22px;margin-top:4px;font-size:12px;line-height:22px;color:var(--mute)}
+.status span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.panel{display:flex;flex-direction:column;background:var(--panel);min-height:0;overflow:hidden}
+.head{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 10px;border-bottom:1px solid var(--line)}
+.name{flex:1;height:44px;border:0;border-radius:6px;background:transparent;font-size:16px;font-weight:700;padding:0 4px;text-overflow:ellipsis}
+.name:hover{background:var(--soft)}
+.pill{height:44px;padding:0 12px;border-radius:8px;background:var(--soft);font-weight:600;font-size:14px;white-space:nowrap}
+.pill.go{background:var(--accent);color:var(--on-accent)}
+.pill[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
+.list{flex:1;margin:0;padding:0 0 calc(var(--sb) + 8px);list-style:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.row{display:flex;align-items:center;border-bottom:1px solid var(--line);padding-right:4px}
+.row.now{background:var(--now)}
+.pick{flex:1;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 4px 6px 10px;text-align:left}
+.no{width:22px;text-align:center;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;flex:none}
+.now .no{color:var(--accent);font-weight:700}
+.txt{flex:1}
+.ttl,.tm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.now .ttl{font-weight:700}
+.tm{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tm.bad{color:var(--danger)}
+.ic{width:44px;height:48px;display:grid;place-items:center;border-radius:8px;color:var(--mute);flex:none}
+.ic svg{width:21px;height:21px}
+.ic.del{color:var(--danger)}
+.ic:disabled{opacity:.25;cursor:default}
+@media (hover:hover){.pick:hover .ttl{text-decoration:underline}.ic:hover:not(:disabled){background:var(--soft)}}
+.empty{padding:24px 16px;text-align:center;color:var(--mute)}
+.empty p{margin:0 0 12px}
+
+.toast{position:fixed;z-index:5;left:50%;bottom:calc(var(--sb) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:4px 6px 4px 16px;min-height:48px;border-radius:10px;background:#1b2421;color:#fff;font-size:14px;box-shadow:0 4px 16px #0005}
+.toast button{min-height:44px;padding:0 12px;color:#ffb193;font-weight:700;white-space:nowrap}
+
+dialog{width:min(460px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:16px;border:0;border-radius:14px;background:var(--panel);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 10px;font-size:17px}
+.f{display:block;margin-bottom:10px;font-size:13px;color:var(--mute)}
+.f input{display:block;width:100%;height:44px;margin-top:3px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-size:16px}
+.f input[aria-invalid=true]{border-color:var(--danger)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cap{width:100%;height:40px;margin:-4px 0 10px;border-radius:8px;background:var(--soft);font-size:13px}
+.err{margin:0 0 10px;color:var(--danger);font-size:13px}
+.acts{display:flex;justify-content:flex-end;gap:8px}
+
+/* PC・横向き：左に動画と操作、右にリスト。画面全体はスクロールしない */
+@media (min-width:900px),(orientation:landscape) and (min-width:560px){
+  .app{
+    --side:360px;--under:148px;
+    --pw:min(100vw - var(--side) - var(--gap)*3 - var(--sl) - var(--sr),(100dvh - var(--under) - var(--gap)*2 - var(--st) - var(--sb))*16/9);
+    grid-template-rows:minmax(0,1fr);grid-template-columns:var(--pw) minmax(var(--side),620px);justify-content:center;gap:var(--gap);
+    padding:calc(var(--gap) + var(--st)) calc(var(--gap) + var(--sr)) calc(var(--gap) + var(--sb)) calc(var(--gap) + var(--sl));
+  }
+  .stage{align-self:center}
+  .player{border-radius:10px}
+  .under{padding:0}
+  .panel{border-radius:10px}
+  .list{padding-bottom:0}
+}
+/* スマホ横向き：余白と操作列を詰めて1画面に */
+@media (orientation:landscape) and (min-width:560px) and (max-height:520px){
+  .app{--side:250px;--under:102px;--gap:6px;--btn:48px}
+  .seek{height:24px;margin:0}
+  .status{margin-top:2px}
+  .head{padding:3px 4px 3px 6px;gap:4px}
+  .name{font-size:16px;height:40px}
+  .pill{height:40px;padding:0 9px;font-size:13px}
+  .pick{min-height:48px;padding:3px 2px 3px 6px;gap:4px}
+  .ic{width:40px;height:44px}
+  dialog{width:min(620px,calc(100vw - 16px));padding:12px}
+  dialog h2{margin-bottom:4px}
+  .f{margin-bottom:6px}
+  .cap{margin:0 0 6px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path class="solid" d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path class="solid" d="M19 5v14L8 12z"/><path d="M5 5v14"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path class="solid" d="M5 5v14l11-7z"/><path d="M19 5v14"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3M3 18h3c2 0 3.500-2 5-4.500M14 8c1.200-1.300 2.500-2 4-2h3M18.500 3.500 21 6l-2.500 2.500M18.500 15.500 21 18l-2.500 2.500"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></symbol>
+  <symbol id="i-loop1" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4M11 10.500l1.500-1v5.500"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16.500 4.500l3 3L8 19z"/></symbol>
+  <symbol id="i-del" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+</svg>
+
+<main class="app">
+  <section class="stage" aria-label="プレイヤー">
+    <div class="player">
+      <div id="player"></div>
+      <div class="cover" id="cover"><p id="coverText">プレイヤーを読み込み中…</p><a id="coverLink" target="_blank" rel="noopener" hidden>YouTubeで開く</a></div>
+    </div>
+    <div class="under">
+      <input class="seek" id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="区間内の再生位置">
+      <div class="controls">
+        <button id="bShuffle" type="button" aria-pressed="false"><svg><use href="#i-shuffle"/></svg>シャッフル</button>
+        <button id="bPrev" type="button"><svg><use href="#i-prev"/></svg>前へ</button>
+        <button id="bPlay" type="button" class="main"><svg><use href="#i-play"/></svg><span>再生</span></button>
+        <button id="bNext" type="button"><svg><use href="#i-next"/></svg>次へ</button>
+        <button id="bRepeat" type="button" aria-pressed="false" aria-label="1区間だけリピート"><svg><use href="#i-loop"/></svg><span>全体</span></button>
+      </div>
+      <div class="status"><span id="stText"></span><span id="stTime"></span></div>
+    </div>
+  </section>
+  <section class="panel" aria-label="プレイリスト">
+    <div class="head">
+      <input class="name" id="plName" aria-label="プレイリスト名" maxlength="60" autocomplete="off" enterkeyhint="done">
+      <button class="pill" id="bSort" type="button" aria-pressed="false">並び替え</button>
+      <button class="pill go" id="bAdd" type="button">追加</button>
+    </div>
+    <ol class="list" id="list"></ol>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastBtn" type="button">元に戻す</button></div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="form" novalidate>
+    <h2 id="dlgTitle">区間を追加</h2>
+    <label class="f">YouTubeのURL<input id="fUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://www.youtube.com/watch?v=…"></label>
+    <div class="two">
+      <label class="f">開始<input id="fStart" autocomplete="off" placeholder="1:23:45"></label>
+      <label class="f">終了<input id="fEnd" autocomplete="off" placeholder="1:27:30"></label>
+    </div>
+    <div class="two">
+      <button class="cap" id="capStart" type="button">今の再生位置を開始に</button>
+      <button class="cap" id="capEnd" type="button">今の再生位置を終了に</button>
+    </div>
+    <label class="f">タイトル（空なら動画タイトルを使います）<input id="fTitle" autocomplete="off" maxlength="200"></label>
+    <p class="err" id="fErr" role="alert" hidden></p>
+    <div class="acts"><button class="pill" id="fCancel" type="button">キャンセル</button><button class="pill go" id="fOk" type="submit">追加する</button></div>
+  </form>
+</dialog>
+
+<script id="core">
+/* 画面に依存しない部分：入力の解釈と、区間の再生制御 */
+const Core = (() => {
+  const S = {UNSTARTED:-1, ENDED:0, PLAYING:1, PAUSED:2, BUFFERING:3, CUED:5};
+  const ID = /^[\w-]{11}$/;
+
+  function parseTime(s){
+    s = String(s ?? '').normalize('NFKC').trim();
+    if (/^\d+(\.\d+)?$/.test(s)) return Number(s);
+    const m = /^(?:(\d+):)?(\d+):(\d{1,2}(?:\.\d+)?)$/.exec(s);
+    if (m){
+      const h = Number(m[1] || 0), mi = Number(m[2]), se = Number(m[3]);
+      if (se >= 60 || (m[1] !== undefined && mi >= 60)) return null;
+      return h*3600 + mi*60 + se;
+    }
+    const u = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i.exec(s);
+    return s && u ? Number(u[1]||0)*3600 + Number(u[2]||0)*60 + Number(u[3]||0) : null;
+  }
+  function fmt(sec){
+    sec = Math.max(0, Math.floor(sec));
+    const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = String(sec%60).padStart(2,'0');
+    return h ? `${h}:${String(m).padStart(2,'0')}:${s}` : `${m}:${s}`;
+  }
+  function parseUrl(raw){
+    raw = String(raw ?? '').trim();
+    if (ID.test(raw)) return {videoId:raw, t:null};
+    let u;
+    try { u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw); } catch { return null; }
+    const host = u.hostname.replace(/^(www|m|music)\./, ''), p = u.pathname.split('/').filter(Boolean);
+    let id = null;
+    if (host === 'youtu.be') id = p[0];
+    else if (host === 'youtube.com' || host === 'youtube-nocookie.com')
+      id = ['live','shorts','embed','v'].includes(p[0]) ? p[1] : u.searchParams.get('v');
+    if (!ID.test(id || '')) return null;
+    const t = u.searchParams.get('t') || u.searchParams.get('start');
+    return {videoId:id, t: t ? parseTime(t) : null};
+  }
+  const watchUrl = c => `https://www.youtube.com/watch?v=${c.videoId}&t=${Math.floor(c.start)}s`;
+
+  class Engine {
+    constructor({clips=[], currentId=null, shuffle=false, repeatOne=false, now=Date.now, random=Math.random, onChange=()=>{}, onFail=()=>{}}){
+      Object.assign(this, {clips, shuffle, repeatOne, now, random, onChange, onFail});
+      this.player = null; this.loaded = null; this.cuedId = null; this.pending = null;
+      this.want = false; this.hint = false; this.skipAt = 0; this.errors = {}; this.order = [];
+      this.currentId = clips.some(c => c.id === currentId) ? currentId : (clips[0]?.id ?? null);
+      this.rebuild();
+    }
+    get clip(){ return this.clips.find(c => c.id === this.currentId) || null; }
+    get state(){ return this.player ? this.player.getPlayerState() : S.UNSTARTED; }
+    get playing(){ const s = this.state; return s === S.PLAYING || s === S.BUFFERING; }
+    get offset(){
+      const c = this.clip;
+      if (!c || !this.player || this.pending) return 0;
+      return Math.min(c.end - c.start, Math.max(0, this.player.getCurrentTime() - c.start));
+    }
+
+    /* ---- 再生順 ---- */
+    shuffled(ids){
+      const a = ids.slice();
+      for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(this.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; }
+      return a;
+    }
+    rebuild(){
+      const ids = this.clips.map(c => c.id);
+      this.order = !this.shuffle ? ids
+        : [...ids.filter(i => i === this.currentId), ...this.shuffled(ids.filter(i => i !== this.currentId))];
+    }
+    sync(){   // 追加・削除・並び替えのあと。シャッフル中は今の順番を保つ
+      if (!this.shuffle) return this.rebuild();
+      const ids = this.clips.map(c => c.id);
+      this.order = this.order.filter(i => ids.includes(i));
+      for (const i of ids) if (!this.order.includes(i)){
+        const from = this.order.indexOf(this.currentId) + 1;
+        this.order.splice(from + Math.floor(this.random()*(this.order.length - from + 1)), 0, i);
+      }
+    }
+    setShuffle(v){ this.shuffle = v; this.rebuild(); this.onChange(); }
+    setRepeatOne(v){ this.repeatOne = v; this.onChange(); }
+
+    /* ---- 再生 ---- */
+    attach(player, cuedId){   // cuedId: プレイヤー生成時に読み込ませた区間
+      this.player = player;
+      const c = this.clip;
+      if (!c) return;
+      if (cuedId === c.id){ this.loaded = c.videoId; this.cuedId = c.id; this.mark(); this.onChange(); }
+      else this.go(c.id, false);
+    }
+    mark(){ this.pending = {since:this.now(), seekAt:this.now()}; }
+    go(id, play=true){
+      const c = this.clips.find(x => x.id === id);
+      if (!c) return;
+      this.currentId = id; this.want = play; this.hint = false; this.skipAt = 0;
+      delete this.errors[id];
+      this.mark();
+      if (this.player){
+        const s = this.state, arg = {videoId:c.videoId, startSeconds:c.start};
+        if (!play){ this.player.cueVideoById(arg); this.cuedId = id; }
+        else {
+          this.cuedId = null;
+          if (this.loaded === c.videoId && s !== S.UNSTARTED && s !== S.CUED){
+            this.player.seekTo(c.start, true); this.player.playVideo();
+          } else this.player.loadVideoById(arg);
+        }
+        this.loaded = c.videoId;
+      }
+      this.onChange();
+    }
+    toggle(){
+      const c = this.clip;
+      if (!c || !this.player) return;
+      if (this.playing){ this.want = false; this.player.pauseVideo(); return; }
+      const s = this.state, t = this.player.getCurrentTime();
+      if (this.cuedId === c.id && (s === S.CUED || s === S.UNSTARTED)){   // iOS: タップの中で直接 playVideo()
+        this.want = true; this.mark(); this.player.playVideo();
+      } else if (s === S.PAUSED && !this.pending && t >= c.start - 2 && t < c.end){
+        this.want = true; this.player.playVideo();
+      } else this.go(c.id);
+    }
+    step(dir, auto=false){
+      const n = this.order.length;
+      let i = this.order.indexOf(this.currentId);
+      for (let k = 0; k < n; k++){
+        i += dir;
+        if (i >= n){
+          i = 0;
+          if (this.shuffle && n > 1){   // 一巡したら混ぜ直す。同じ区間は続けない
+            this.order = this.shuffled(this.order);
+            if (this.order[0] === this.currentId) this.order.push(this.order.shift());
+          }
+        } else if (i < 0) i = n - 1;
+        if (!auto || !this.errors[this.order[i]]) return this.go(this.order[i]);
+      }
+    }
+    seek(offset){
+      const c = this.clip, s = this.state;
+      if (c && this.player && (s === S.PLAYING || s === S.PAUSED || s === S.BUFFERING)) this.player.seekTo(c.start + offset, true);
+    }
+    fail(code){
+      const c = this.clip;
+      if (!c) return;
+      this.errors[c.id] = code;
+      const wasPlaying = this.want;
+      this.want = false; this.pending = null; this.cuedId = null; this.loaded = null;
+      // 153は設定側の問題で全区間が同じ結果になるので、次へは送らない
+      const others = this.clips.some(x => !this.errors[x.id]);
+      this.skipAt = wasPlaying && others && code !== 153 ? this.now() + 5000 : 0;
+      this.onFail(c, code, !!this.skipAt);
+      this.onChange();
+    }
+    onState(s){
+      if (s === S.PLAYING){ this.want = true; this.hint = false; this.cuedId = null; }
+      if (s === S.PAUSED && !this.pending) this.want = false;
+      this.onChange();
+    }
+    tick(){
+      const c = this.clip, now = this.now();
+      if (!c || !this.player) return;
+      if (this.skipAt){ if (now >= this.skipAt){ this.skipAt = 0; this.step(1, true); } return; }
+      if (this.errors[c.id]) return;
+      const s = this.state, p = this.pending;
+      if (s !== S.PLAYING && s !== S.ENDED){
+        if (p && this.want && now - p.since > 4000 && (s === S.UNSTARTED || s === S.CUED)) this.hint = true;
+        return;
+      }
+      if (p){
+        // 移動直後は前の位置や前の動画の値が返ることがある。区間内に入るまで終了判定をしない
+        const vd = this.player.getVideoData?.(), same = !vd?.video_id || vd.video_id === c.videoId;
+        const t = this.player.getCurrentTime();
+        if (s === S.PLAYING && same && t >= c.start - 2 && t < c.end){ this.pending = null; return; }
+        if (now - p.seekAt > 3000){
+          const d = this.player.getDuration();
+          if (same && d > 0 && c.start >= d) return this.fail('range');
+          p.seekAt = now;
+          if (same){ this.player.seekTo(c.start, true); this.player.playVideo(); }
+        }
+        return;
+      }
+      if (s === S.ENDED || this.player.getCurrentTime() >= c.end) this.repeatOne ? this.go(c.id) : this.step(1, true);
+    }
+
+    /* ---- 編集 ---- */
+    insert(clip, index=this.clips.length){
+      this.clips.splice(index, 0, clip);
+      this.sync();
+      if (!this.currentId) this.go(clip.id, false); else this.onChange();
+    }
+    update(id, patch){
+      const c = this.clips.find(x => x.id === id);
+      if (!c) return;
+      const moved = patch.videoId !== c.videoId || patch.start !== c.start || patch.end !== c.end;
+      const restart = patch.videoId !== c.videoId || patch.start !== c.start || this.errors[id];
+      Object.assign(c, patch);
+      if (moved) delete this.errors[id];
+      if (id === this.currentId && restart) this.go(id, this.playing); else this.onChange();
+    }
+    remove(id){
+      const index = this.clips.findIndex(c => c.id === id);
+      if (index < 0) return null;
+      const at = this.order.indexOf(id), next = this.order[(at + 1) % this.order.length], play = this.playing;
+      const [clip] = this.clips.splice(index, 1);
+      delete this.errors[id];
+      if (id === this.currentId){
+        this.currentId = next === id ? null : next;
+        this.sync();
+        if (this.currentId) this.go(this.currentId, play);
+        else { this.pending = null; this.want = false; this.skipAt = 0; this.loaded = null; this.player?.stopVideo(); this.onChange(); }
+      } else { this.sync(); this.onChange(); }
+      return {clip, index};
+    }
+    move(id, dir){
+      const i = this.clips.findIndex(c => c.id === id), j = i + dir;
+      if (i < 0 || j < 0 || j >= this.clips.length) return;
+      [this.clips[i], this.clips[j]] = [this.clips[j], this.clips[i]];
+      this.sync(); this.onChange();
+    }
+  }
+  return {S, parseTime, parseUrl, fmt, watchUrl, Engine};
+})();
+</script>
+
+<script id="ui">
+(() => {
+  const {parseTime, parseUrl, fmt, watchUrl, Engine} = Core;
+  const $ = id => document.getElementById(id);
+  const KEY = 'clip-repeat.v1';
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const samples = () => [
+    ['The Biggest Dreamer', 19793, 20033],
+    ['カルマ', 20157, 20392],
+    ['DiVE !N', 34666, 34891],
+    ['Bring it on', 34974, 35189],
+    ['透明な心臓が泣いていた', 35340, 35524],
+  ].map(([title, start, end]) => ({id:newId(), videoId:'a0dsQXIVFE0', title, start, end}));
+
+  /* ---- 保存 ---- */
+  function load(){
+    let raw = null;
+    try {
+      raw = localStorage.getItem(KEY);
+      const d = raw && JSON.parse(raw);
+      if (d && Array.isArray(d.clips)){
+        d.clips = d.clips.filter(c => c && c.id && parseUrl(c.videoId) && c.start >= 0 && c.end > c.start);
+        return d;
+      }
+    } catch {}
+    if (raw) try { localStorage.setItem(KEY + '.broken', raw); } catch {}
+    return {name:'加賀美ハヤト×甲斐田晴 歌枠', clips:samples()};
+  }
+  let saveFailed = false;
+  function save(){
+    const d = {name:plName, clips:engine.clips, currentId:engine.currentId, shuffle:engine.shuffle, repeatOne:engine.repeatOne};
+    try { localStorage.setItem(KEY, JSON.stringify(d)); saveFailed = false; }
+    catch { if (!saveFailed) toast('この端末に保存できませんでした（プライベートモードなど）'); saveFailed = true; }
+  }
+
+  const data = load();
+  let plName = data.name || 'プレイリスト', sorting = false, dragging = false, apiError = '';
+  const engine = new Engine({...data, onChange:() => { save(); render(); }});
+
+  /* ---- 表示 ---- */
+  const icon = (btn, name) => btn.querySelector('use').setAttribute('href', '#i-' + name);
+  const titleOf = c => c.title || watchUrl(c);
+  function errText(code){
+    if (code === 'range') return '開始時刻が動画の長さを超えています。区間を編集してください。';
+    if (code === 100) return 'この動画は削除されたか、非公開になっています。';
+    if (code === 101 || code === 150) return 'この動画は、ほかのサイトでの再生が許可されていません。';
+    if (code === 153) return 'YouTubeが埋め込み再生を拒否しました（エラー153）。Safariで直接このページを開いているか確認してください。';
+    return `この動画を再生できませんでした（エラー${code}）。`;
+  }
+  function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function iconBtn(name, label, cls, fn){
+    const b = el('button', 'ic ' + cls);
+    b.type = 'button'; b.setAttribute('aria-label', label); b.title = label;
+    b.innerHTML = `<svg><use href="#i-${name}"/></svg>`;
+    b.onclick = fn;
+    return b;
+  }
+  let listKey = '';
+  function renderList(){
+    const key = JSON.stringify([engine.clips, engine.currentId, engine.errors, sorting]);
+    if (key === listKey) return;
+    listKey = key;
+    const list = $('list'), top = list.scrollTop, n = engine.clips.length;
+    list.replaceChildren(...engine.clips.map((c, i) => {
+      const li = el('li', 'row' + (c.id === engine.currentId ? ' now' : ''));
+      const pick = el('button', 'pick');
+      pick.type = 'button';
+      if (c.id === engine.currentId) pick.setAttribute('aria-current', 'true');
+      const txt = el('span', 'txt'), err = engine.errors[c.id];
+      txt.append(el('span', 'ttl', titleOf(c)),
+        el('span', 'tm' + (err ? ' bad' : ''), (err ? '再生できません・' : '') + `${fmt(c.start)}–${fmt(c.end)}（${fmt(c.end - c.start)}）`));
+      pick.append(el('span', 'no', i + 1), txt);
+      pick.onclick = () => engine.go(c.id);
+      li.append(pick);
+      if (sorting){
+        const up = iconBtn('up', '上へ', '', () => move(c.id, -1)), down = iconBtn('down', '下へ', '', () => move(c.id, 1));
+        up.disabled = i === 0; down.disabled = i === n - 1;
+        up.dataset.k = c.id + '-1'; down.dataset.k = c.id + '1';
+        li.append(up, down);
+      } else li.append(iconBtn('edit', '編集', '', () => openForm(c)), iconBtn('del', '削除', 'del', () => removeClip(c.id)));
+      return li;
+    }));
+    if (!n){
+      const li = el('li', 'empty'), b = el('button', 'pill', 'サンプルの5曲を入れる');
+      b.type = 'button'; b.onclick = () => { samples().forEach(c => engine.insert(c)); startPlayer(); };
+      li.append(el('p', '', 'まだ区間がありません。「追加」からYouTubeのURLと時刻を入れてください。'), b);
+      list.append(li);
+    }
+    list.scrollTop = top;
+  }
+  function move(id, dir){
+    engine.move(id, dir);
+    document.querySelector(`[data-k="${id}${dir}"]:not(:disabled)`)?.focus();
+  }
+  function renderNow(){
+    const c = engine.clip, playing = engine.playing, len = c ? c.end - c.start : 0, off = engine.offset;
+    icon($('bPlay'), playing ? 'pause' : 'play');
+    $('bPlay').lastElementChild.textContent = playing ? '一時停止' : '再生';
+    if (!dragging){ $('seek').max = Math.max(1, Math.floor(len)); $('seek').value = Math.floor(off); }
+    $('seek').setAttribute('aria-valuetext', c ? `${fmt(off)} / ${fmt(len)}` : '');
+    $('stTime').textContent = c ? `${fmt(dragging ? +$('seek').value : off)} / ${fmt(len)}` : '';
+    $('stText').textContent = !c ? '区間がありません'
+      : engine.hint ? '始まらないときは、動画を直接タップしてください'
+      : `${engine.clips.indexOf(c) + 1}/${engine.clips.length}　${titleOf(c)}`;
+  }
+  function render(){
+    renderList(); renderNow();
+    const c = engine.clip, off = !c || !engine.player;
+    for (const b of ['bPlay','bPrev','bNext','seek']) $(b).disabled = off;
+    $('bShuffle').setAttribute('aria-pressed', engine.shuffle);
+    $('bRepeat').setAttribute('aria-pressed', engine.repeatOne);
+    icon($('bRepeat'), engine.repeatOne ? 'loop1' : 'loop');
+    $('bRepeat').lastElementChild.textContent = engine.repeatOne ? '1区間' : '全体';
+    $('bSort').setAttribute('aria-pressed', sorting);
+    $('bSort').textContent = sorting ? '完了' : '並び替え';
+    const code = c && engine.errors[c.id];
+    const msg = code ? errText(code) + (engine.skipAt ? ' まもなく次の区間に進みます。' : '')
+      : apiError ? apiError : !c ? '「追加」から区間を入れると、ここで再生できます。' : !engine.player ? 'プレイヤーを読み込み中…' : '';
+    $('cover').hidden = !msg;
+    $('coverText').textContent = msg;
+    $('coverLink').hidden = !(c && (code || apiError));
+    if (c) $('coverLink').href = watchUrl(c);
+  }
+
+  let toastTimer = 0;
+  function toast(text, undo){
+    $('toastText').textContent = text;
+    $('toastBtn').hidden = !undo;
+    $('toastBtn').onclick = () => { $('toast').hidden = true; undo(); };
+    $('toast').hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $('toast').hidden = true; }, 7000);
+  }
+  function removeClip(id){
+    const r = engine.remove(id);
+    if (r) toast(`「${titleOf(r.clip).slice(0, 20)}」を削除しました`, () => engine.insert(r.clip, r.index));
+  }
+
+  /* ---- 追加・編集 ---- */
+  let editing = null;
+  function openForm(c){
+    editing = c || null;
+    $('dlgTitle').textContent = c ? '区間を編集' : '区間を追加';
+    $('fOk').textContent = c ? '保存する' : '追加する';
+    $('fUrl').value = c ? `https://www.youtube.com/watch?v=${c.videoId}` : '';
+    $('fStart').value = c ? fmt(c.start) : '';
+    $('fEnd').value = c ? fmt(c.end) : '';
+    $('fTitle').value = c && !c.auto ? c.title : '';
+    formError();
+    $('dlg').showModal();
+  }
+  function formError(msg, field){
+    for (const f of ['fUrl','fStart','fEnd']) $(f).setAttribute('aria-invalid', f === field);
+    $('fErr').hidden = !msg; $('fErr').textContent = msg || '';
+    if (field) $(field).focus();
+  }
+  function capture(field){
+    const c = engine.clip, u = parseUrl($('fUrl').value);
+    if (!c || !engine.player || engine.pending) return formError('再生中の動画がないため、位置を取得できません。');
+    if (!$('fUrl').value.trim()) $('fUrl').value = `https://www.youtube.com/watch?v=${c.videoId}`;
+    else if (u?.videoId !== c.videoId) return formError('入力したURLと再生中の動画が違うため、位置を取得できません。');
+    $(field).value = fmt(engine.player.getCurrentTime());
+    formError();
+  }
+  $('capStart').onclick = () => capture('fStart');
+  $('capEnd').onclick = () => capture('fEnd');
+  $('fUrl').oninput = () => { const u = parseUrl($('fUrl').value); if (u?.t != null && !$('fStart').value) $('fStart').value = fmt(u.t); };
+  $('fCancel').onclick = () => $('dlg').close();
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    const u = parseUrl($('fUrl').value), start = parseTime($('fStart').value), end = parseTime($('fEnd').value);
+    if (!u) return formError('YouTubeのURLを確認してください（watch?v= / youtu.be / live の形式）。', 'fUrl');
+    if (start == null) return formError('開始時刻は 1:23:45、23:45、秒数のどれかで入力してください。', 'fStart');
+    if (end == null) return formError('終了時刻は 1:23:45、23:45、秒数のどれかで入力してください。', 'fEnd');
+    if (end <= start) return formError('終了時刻は開始時刻より後にしてください。', 'fEnd');
+    const typed = $('fTitle').value.trim();
+    const keep = !typed && editing?.auto && editing.videoId === u.videoId ? editing.title : '';
+    const c = {videoId:u.videoId, start, end, title:typed || keep, auto:!typed};
+    const id = editing ? editing.id : newId();
+    $('dlg').close();
+    if (editing) engine.update(id, c); else { engine.insert({id, ...c}); $('list').scrollTop = $('list').scrollHeight; }
+    if (!c.title) fetchTitle(id, u.videoId);
+    if (!engine.player) startPlayer();
+  };
+  async function fetchTitle(id, videoId){
+    const page = encodeURIComponent('https://www.youtube.com/watch?v=' + videoId);
+    try {
+      const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + page);
+      if (!r.ok) return;
+      setAutoTitle(id, videoId, (await r.json()).title);
+    } catch {}   // 取れなければURL表示のまま。再生したときにプレイヤーからも取得する
+  }
+  function setAutoTitle(id, videoId, title){
+    const c = engine.clips.find(x => x.id === id);
+    if (!title || !c || !c.auto || c.title || c.videoId !== videoId) return;
+    c.title = String(title); save(); render();
+  }
+
+  /* ---- 操作 ---- */
+  $('bPlay').onclick = () => engine.toggle();
+  $('bPrev').onclick = () => engine.step(-1);
+  $('bNext').onclick = () => engine.step(1);
+  $('bShuffle').onclick = () => engine.setShuffle(!engine.shuffle);
+  $('bRepeat').onclick = () => engine.setRepeatOne(!engine.repeatOne);
+  $('bSort').onclick = () => { sorting = !sorting; render(); };
+  $('bAdd').onclick = () => openForm();
+  $('seek').oninput = () => { dragging = true; renderNow(); };
+  $('seek').onchange = () => { engine.seek(+$('seek').value); dragging = false; };
+  $('plName').value = plName;
+  $('plName').onchange = () => { plName = $('plName').value.trim() || 'プレイリスト'; $('plName').value = plName; save(); };
+  $('plName').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); };
+
+  /* ---- YouTubeプレイヤー ---- */
+  let apiReady = false, creating = false, readyTimer = 0;
+  function startPlayer(){
+    const c = engine.clip;
+    if (!apiReady || creating || !c) return;
+    creating = true;
+    const vars = {playsinline:1, rel:0, start:Math.floor(c.start)};
+    if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+    const p = new YT.Player('player', {
+      width:'100%', height:'100%', videoId:c.videoId, playerVars:vars,
+      events:{
+        onReady:() => { clearTimeout(readyTimer); apiError = ''; engine.attach(p, c.id); render(); },
+        onStateChange:e => engine.onState(e.data),
+        onError:e => engine.fail(e.data),
+      },
+    });
+  }
+  window.onYouTubeIframeAPIReady = () => { apiReady = true; startPlayer(); };
+  const apiFail = () => { if (!engine.player && engine.clip){ apiError = 'YouTubeのプレイヤーを読み込めませんでした。通信環境や広告ブロックを確認して、ページを再読み込みしてください。'; render(); } };
+  readyTimer = setTimeout(apiFail, 15000);
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  s.onerror = apiFail;
+  document.head.append(s);
+
+  setInterval(() => {
+    engine.tick(); renderNow();
+    const c = engine.clip, vd = c && c.auto && !c.title && engine.player?.getVideoData?.();
+    if (vd?.title) setAutoTitle(c.id, vd.video_id, vd.title);
+  }, 250);
+  render();
+})();
+</script>
+</body>
+</html>
