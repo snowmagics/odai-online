@@ -431,6 +431,11 @@ const Core = (() => {
             d.clips.push({id:newId(), videoId:'P_h5TKjO_9k', title:'ホシアイ', start:1011, end:1517});
           d.sampleV2 = true;
         }
+        if (!d.sampleV3){
+          if (!d.clips.some(c => c.videoId === 'a0dsQXIVFE0' && c.start === 35340))
+            d.clips.splice(4, 0, {id:newId(), videoId:'a0dsQXIVFE0', title:'透明な心臓が泣いていた', start:35340, end:35524});
+          d.sampleV3 = true;
+        }
         return d;
       }
     } catch {}
@@ -439,7 +444,7 @@ const Core = (() => {
   }
   let saveFailed = false;
   function save(){
-    const d = {name:plName, clips:engine.clips, currentId:engine.currentId, shuffle:engine.shuffle, repeatOne:engine.repeatOne, sampleV2:true};
+    const d = {name:plName, clips:engine.clips, currentId:engine.currentId, shuffle:engine.shuffle, repeatOne:engine.repeatOne, sampleV2:true, sampleV3:true};
     try { localStorage.setItem(KEY, JSON.stringify(d)); saveFailed = false; }
     catch { if (!saveFailed) toast('この端末に保存できませんでした（プライベートモードなど）'); saveFailed = true; }
   }
