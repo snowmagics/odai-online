@@ -547,9 +547,20 @@ const Core = (() => {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { $('toast').hidden = true; }, 7000);
   }
+  let pendingDelete = null, pendingTimer = 0;
   function removeClip(id){
-    const r = engine.remove(id);
-    if (r) toast(`「${titleOf(r.clip).slice(0, 20)}」を削除しました`, () => engine.insert(r.clip, r.index));
+    const c = engine.clips.find(x => x.id === id);
+    if (!c) return;
+    if (pendingDelete === id){
+      clearTimeout(pendingTimer); pendingDelete = null;
+      const r = engine.remove(id);
+      if (r) toast(`「${titleOf(r.clip).slice(0, 20)}」を削除しました`, () => engine.insert(r.clip, r.index));
+    } else {
+      pendingDelete = id;
+      toast(`「${titleOf(c).slice(0, 20)}」を削除するには、もう一度削除ボタンを押してください`);
+      clearTimeout(pendingTimer);
+      pendingTimer = setTimeout(() => { pendingDelete = null; }, 5000);
+    }
   }
 
   /* ---- 追加・編集 ---- */
